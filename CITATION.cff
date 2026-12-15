@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you cite this preprint, please use the metadata below."
+type: article
+title: "One Geometry Unifies Drug-Independence Models and Exposes Duplicated Controls in O'Neil's (2016) Screen"
+authors:
+  - family-names: "Goel"
+    given-names: "Dave"
+    orcid: "https://orcid.org/0009-0008-7568-1943"
+date-released: "2026-12-15"
+version: "1.11"
+url: "https://github.com/david44hello/paper_drug-independence-geometry-oneil-audit"
+keywords:
+  - "drug synergy"
+  - "Bliss independence"
+  - "Independent Drug Action"
+  - "Loewe additivity"
+  - "survival simplex"
+  - "combination oncology screening"
+  - "DrugComb"

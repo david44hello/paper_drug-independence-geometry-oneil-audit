@@ -1,0 +1,718 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{microtype}
+\raggedbottom
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!65!black,
+  pdftitle={One Geometry Unifies Drug-Independence Models and Exposes Duplicated Controls in O'Neil's (2016) Screen},
+  pdfauthor={Dave Goel}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\relint}{relint}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\SE}{SE}
+\DeclareMathOperator{\IQR}{IQR}
+
+\title[One Geometry Unifies Drug-Independence Models]{One Geometry Unifies Drug-Independence Models and Exposes Duplicated Controls in O'Neil's (2016) Screen}
+
+\author[Dave Goel]{Dave Goel\\[6pt]\normalfont\footnotesize\NoCaseChange{First version: December 14, 2026.\quad This version: December 15, 2026.}}
+\date{}
+
+\begin{document}
+
+\begin{abstract}
+On any finite $k$-drug dose grid ($k \ge 2$), M\"obius inversion proves that heterogeneous cell-level Bliss independence and heterogeneous Independent Drug Action generate the exact same $(N-1)$-dimensional $k$-monotone survival simplex $\mathcal{M}_k$ (Theorem~1). Fixed-time exponential viability assays preserve $\mathcal{M}_k$, whereas piecewise PercentGrowth breaks interior supermodularity on homogeneous Bliss surfaces if and only if $\gamma = N(0)/N_{\mathrm{ctrl}}(T) < 1/2$ (Theorem~2). We also prove an interpolation-free grid lower bound valid for heterogeneous Bliss, Independent Drug Action, and cross-ratio Loewe mixtures simultaneously (Theorem~3), separate smooth Langmuir mixtures from $\mathcal{M}_2$ (Theorem~4), give rational KKT certificates and minimax rates (Theorem~5), and construct three explicit $k = 3$ obstructions (Theorem~6). Auditing all $92{,}208$ blocks of O'Neil et~al.\ (2016) uncovers $210/315$ mixed-grid eight-replicate triples and identically duplicated monotherapy borders across all $22{,}947$ fixed-dose groups, under which all $159$ nominal synergy flags vanish at plate-offset stress.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Classical reference models for drug non-interaction date to Loewe and Muischnek~\cite{LM26}, Bliss~\cite{Bli39}, and Berenbaum~\cite{Ber89}. In oncology screens, however, cell-to-cell heterogeneity is frequently misread as intracellular synergy. Across patient cohorts and cancer cell lines, variation in single-agent sensitivity, cross-resistance, and collateral sensitivity accounts for much of progression-free survival benefit and explains thousands of in vitro pairs~\cite{PS17,PCS19,LH20,PSSP22,HPD23,PP25,MDP26}. A joint lethal-dose threshold model (Correlated Drug Action~\cite{AKAS24}) already fits about four-fifths of tested cell-culture combinations, whereas true intracellular synergy occurs in only $0.12\%$--$1.19\%$ of large screens~\cite{LH20,TTW25}.
+
+Such heterogeneity also shows up in low agreement between public screens. Comparing O'Neil et~al.~\cite{OBF16} with NCI-ALMANAC~\cite{Hol17} in DrugComb~\cite{ZAZ19,ZAS21} gives cross-study Pearson correlations around $r \approx 0.08$--$0.32$~\cite{WWL22,LSF24,CZN26}, and Jaaks et~al.~\cite{Jaa22} found few consensus hits. Earlier computational models each fix a parametric or restricted null class: two-dimensional Hill fits (MuSyC~\cite{MWP19,WML21}), delta-response surfaces (ZIP~\cite{YWA15}, BRAID~\cite{TSH16}), homogeneous Loewe surfaces~\cite{Sch17,LDH18,RK18,TCS20}, bivariate copulas~\cite{DM19}, first-order isotonic regression~\cite{ALP26}, and single-dose potential-outcomes bounds~\cite{WGX26}. This paper characterizes the full set of multi-dose survival tensors that an arbitrary heterogeneous population can generate on a finite grid without parametric dependence assumptions.
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.90\textwidth]{fig0_before_after_s031.pdf}
+\caption{Monotherapy stress auditing in O'Neil et~al.\ (2016) across $15{,}656$ Tier-1 groups. (a)~Prior border-blind screening ($4{,}304$ Bliss, $1{,}609$ nominal Tier-1 Zone-3, $200$ fixed Tier-2 interior Zone-3). (b)~Polytope stress audit across $\sigma_{\mathrm{mono}} \in [0, 0.0650]$: standalone Zone-3+ hits ($t > 5.0$) drop from $159$ to $0$ under independent ($\mathrm{ind2}$) and shared-plate ($\mathrm{corr4}$) shifts ($0/18{,}019$ duplicated-border control FPs under $+4\sigma_m^2$ and $0/114$ real-sham FPs).}
+\label{fig:overview}
+\end{figure}
+
+Some ingredients are classical. Theorem~1 combines M\"obius inversion on finite product chains~\cite{Cho54,Rot64,MN09,SK24} with the joint-threshold construction~\cite[Eqs.~44--45]{AKAS24} to establish class-level equivalence of heterogeneous Bliss and Independent Drug Action on any finite grid. Theorem~3A refines Hill-slope confounding analyses~\cite{TCS20}, while Theorem~5 builds on KKT duality, Le Cam's method, and Borell--TIS concentration~\cite{WWG19}. Theorems~2(2), 3C, 4, and~6 and the fixed-dose forensic audit (Figure~\ref{fig:overview}, Table~\ref{tab:contributions}) are new.
+
+\begin{table}[t!]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{2.35cm}
+  >{\raggedright\arraybackslash}p{3.45cm}
+  >{\raggedright\arraybackslash}p{8.40cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Setting} & \textbf{Main Mathematical or Empirical Finding} \\
+\midrule
+\textbf{Thm.~1} (\S 2.2) & Finite $k$-drug grid $\mathcal{G}$ ($k \ge 2$) & Unrestricted heterogeneous Bliss ($\mathcal{B}_k$) and IDA ($\mathcal{I}_k$) coincide with the $(N-1)$-simplex $\mathcal{M}_k$ ($p_{\mathbf{i}}(S) \ge 0$), realized by at most $N$ step-threshold clones. \\
+\textbf{Thm.~2} (\S 2.3) & Exponential assays vs.\ PercentGrowth & Fixed-time viability assays (CellTiter-Glo) preserve $\mathcal{M}_k$ across arbitrary untreated growth rates; PercentGrowth reverses $D_{1,1} < 0$ on homogeneous Bliss iff $\gamma = N(0)/N_{\mathrm{ctrl}}(T) < 1/2$ ($m_1, m_2 \ge 2$). \\
+\textbf{Thm.~3} (\S 2.4) & Homogeneous, iso-ratio, \& cross-ratio Loewe & $h \le 1$ Loewe lies in $\mathcal{M}_2$; steep Loewe obeys $D_{i,j} > 0$ when $S \le 1/2$; iso-ratio mixtures obey exact Loewe additivity; all Bliss, IDA, and cross-ratio Loewe mixtures obey the interpolation-free grid bound $L_{\mathrm{het\text{-}Loewe}}^{\mathrm{grid}}$. \\
+\textbf{Thm.~4} (\S 2.5) & Langmuir ($h=1$) Stieltjes set $\mathcal{S}_{h=1}$ & Strict inclusion $\mathcal{S}_{h=1} \subsetneq \mathcal{M}_2$ ($m_1 \ge 2$ or $m_2 \ge 2$) via non-increasing apparent potency $\kappa_{\mathrm{eff}}(x)$, solver-free witness $9S_A(2) - 8S_A(1) + 1 \ge 0$ ($d_{\mathcal{S}_{h=1}}^2 \ge 4/145$), and polynomial duality. \\
+\textbf{Thm.~5} (\S 2.6) & Rational KKT \& Gaussian detection & Solver-independent exact $\mathbb{Q}$-KKT lower bounds on $d_{\mathcal{M}_k, W}(\widehat{S})$; fixed-$k$ local minimax rate $\Theta_k(\sigma R^{-1/2}\sqrt{\log M})$; uniform fixed-grid Borell--TIS $O_N(\sigma R^{-1/2})$ upper bound. \\
+\textbf{Thm.~6} (\S 2.7) & Tripartite cube $\{0,1\}^3$ ($k=3$) & Three explicit rational $k=3$ regimes with every unconditioned 2D face in $\relint(\mathcal{M}_2)$ yet $S \notin \mathcal{M}_3$, certified in $\mathbb{Q}$ at $d_{\mathcal{M}_3}^2 \in \{1/2400,\, 3/800,\, 9/11200\}$. \\
+\textbf{Audit} (\S\S 4--5) & O'Neil (2016) \& DrugComb v1.4 & Split $210/315$ mixed-grid $R=8$ triples; every fixed-dose group ($22{,}947/22{,}947$) duplicates monotherapy borders ($\mathrm{SD}=0$); zero clean BH hits; $0/18{,}019$ control FPs under $+4\sigma_m^2$ ($1/18{,}019$ under $+2\sigma_m^2$) and $0/114$ sham FPs; all $159$ nominal flags vanish at $\sigma_{\mathrm{mono}} = 0.0650$. \\
+\bottomrule
+\end{tabular}
+\vspace{5pt}
+\caption{Summary of theoretical results and empirical findings in Sections~2--5.}
+\label{tab:contributions}
+\end{table}
+
+\section{Main Theorems and Proofs}
+
+\subsection{Setup and Notation}
+
+Fix an integer $k \ge 2$ and a finite $k$-drug concentration grid
+\[
+\mathcal{G} \;=\; \prod_{r=1}^k \mathcal{G}_r, \qquad
+\mathcal{G}_r \;=\; \{0 = x_{r,0} < x_{r,1} < \dots < x_{r,m_r}\},
+\]
+indexed by $\mathbf{i} = (i_1, \dots, i_k) \in \mathcal{I} := \prod_{r=1}^k \{0, 1, \dots, m_r\}$ with cardinality $N := \prod_{r=1}^k (m_r + 1)$ and interior-cell count $M := \prod_{r=1}^k m_r$. Let $\mathcal{S}_{\mathrm{mono}}(\mathcal{G}_r)$ be the set of non-increasing functions $s : \{0, \dots, m_r\} \to [0, 1]$ with $s(0) = 1$. Throughout, $S \in \mathbb{R}^{\mathcal{I}}$ denotes a population-mean survival tensor and $\widehat{S} \in \mathbb{R}^{\mathcal{I}}$ an observed replicate-averaged matrix.
+
+Extend any $S \in \mathbb{R}^{\mathcal{I}}$ to $\overline{\mathcal{I}} := \prod_{r=1}^k \{0, \dots, m_r + 1\}$ by setting $S(\mathbf{i}) := 0$ whenever $i_r = m_r + 1$ for at least one coordinate $r$, representing the formal infinite-dose boundary. Define the alternating $k$-th M\"obius difference at $\mathbf{i} \in \mathcal{I}$ by
+\[
+p_{\mathbf{i}}(S) \;:=\; \sum_{\boldsymbol{\delta} \in \{0, 1\}^k} (-1)^{|\boldsymbol{\delta}|}\,S(\mathbf{i} + \boldsymbol{\delta}),
+\qquad |\boldsymbol{\delta}| := \sum_{r=1}^k \delta_r.
+\]
+When $k = 2$, $p_{i,j}(S)$ is the $2 \times 2$ mixed difference
+\[
+D_{i,j}(S) \;:=\; S(i,j) - S(i+1,j) - S(i,j+1) + S(i+1,j+1)
+\]
+on interior cells ($0 \le i < m_1$, $0 \le j < m_2$), reduces to $S(m_1,j) - S(m_1,j+1)$ and $S(i,m_2) - S(i+1,m_2)$ along the maximum-dose edges, and equals $S(m_1,m_2)$ at the maximum-dose corner.
+
+We study three classes of survival tensors on $\mathcal{G}$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{Heterogeneous cell-level Bliss independence} $\mathcal{B}_k(\mathcal{G})$: all tensors $S(\mathbf{i}) = \int_\Omega \prod_{r=1}^k S_r(i_r; \omega)\,d\mu(\omega)$ over arbitrary probability spaces $(\Omega, \mathcal{F}, \mu)$ and measurable single-agent curves $S_r(\cdot; \omega) \in \mathcal{S}_{\mathrm{mono}}(\mathcal{G}_r)$ ($\mu$-a.e.).
+\item \emph{Heterogeneous cell-level Independent Drug Action} $\mathcal{I}_k(\mathcal{G})$: all tensors $S(\mathbf{i}) = \int_\Omega \min_{1 \le r \le k} \allowbreak S_r(i_r; \omega)\,d\mu(\omega)$ over the same arbitrary heterogeneous populations.
+\item \emph{The $k$-monotone survival simplex} $\mathcal{M}_k(\mathcal{G}) := \{S \in \mathbb{R}^{\mathcal{I}} : S(\mathbf{0}) = 1,\; \allowbreak p_{\mathbf{i}}(S) \ge 0\;\forall\,\mathbf{i} \in \mathcal{I}\}$.
+\end{enumerate}
+
+\subsection{Universal Equivalence of Heterogeneous Bliss, Heterogeneous IDA, and \texorpdfstring{$\mathcal{M}_k(\mathcal{G})$}{Mk(G)}}
+
+\begin{theorem}
+For every integer $k \ge 2$ and every finite $k$-drug concentration grid $\mathcal{G}$,
+\[
+\mathcal{B}_k(\mathcal{G}) \;=\; \mathcal{I}_k(\mathcal{G}) \;=\; \mathcal{M}_k(\mathcal{G}).
+\]
+The set $\mathcal{M}_k(\mathcal{G})$ is an $(N-1)$-dimensional simplex in $\mathbb{R}^{\mathcal{I}}$ whose extreme points are the $N$ step-threshold indicators $E_{\mathbf{a}}(\mathbf{i}) := \mathbf{1}_{\mathbf{i} \le \mathbf{a}}$ ($\mathbf{a} \in \mathcal{I}$, componentwise inequality). Every $S \in \mathcal{M}_k(\mathcal{G})$ takes values in $[0, 1]$, is componentwise non-increasing, and admits the unique expansion $S(\mathbf{i}) = \sum_{\mathbf{a} \ge \mathbf{i}} p_{\mathbf{a}}(S)$ with $p_{\mathbf{a}}(S) \ge 0$ and $\sum_{\mathbf{a}} p_{\mathbf{a}}(S) = 1$. Thus $S$ is realized both as a discrete heterogeneous Bliss mixture and as a discrete heterogeneous IDA mixture of at most $|\supp(p(S))| \le N$ step-threshold clones.
+\end{theorem}
+
+\begin{proof}
+First, we show $\mathcal{B}_k(\mathcal{G}) \subseteq \mathcal{M}_k(\mathcal{G})$. Let $S(\mathbf{i}) = \int_\Omega \prod_{r=1}^k S_r(i_r; \omega)\,d\mu(\omega)$ with $S_r(m_r+1; \omega) := 0$. Then $S(\mathbf{0}) = 1$, and for $\mu$-a.e.\ $\omega$ and every $\mathbf{i} \in \mathcal{I}$, multilinearity gives
+\[
+\sum_{\boldsymbol{\delta} \in \{0,1\}^k} (-1)^{|\boldsymbol{\delta}|} \prod_{r=1}^k S_r(i_r + \delta_r; \omega)
+\;=\; \prod_{r=1}^k \big[S_r(i_r; \omega) - S_r(i_r + 1; \omega)\big] \;\ge\; 0,
+\]
+since $S_r(i_r; \omega) \ge S_r(i_r + 1; \omega) \ge 0$. Integrating over $(\Omega, \mu)$ yields $p_{\mathbf{i}}(S) \ge 0$ for all $\mathbf{i} \in \mathcal{I}$.
+
+Second, we verify $\mathcal{I}_k(\mathcal{G}) \subseteq \mathcal{M}_k(\mathcal{G})$. Let $S(\mathbf{i}) = \int_\Omega \min_{1 \le r \le k} S_r(i_r; \omega)\,d\mu(\omega)$. Measurability of $S_r(i_r; \cdot)$ implies that $(\omega, t) \mapsto \mathbf{1}_{S_r(i_r; \omega) > t}$ is $\mathcal{F} \otimes \mathcal{B}([0, 1))$-measurable and satisfies
+\[
+\min_{1 \le r \le k} S_r(i_r; \omega) \;=\; \int_0^1 \prod_{r=1}^k \mathbf{1}_{S_r(i_r; \omega) > t}\,dt.
+\]
+Each level slice $i_r \mapsto \mathbf{1}_{S_r(i_r; \omega) > t}$ ($t \in [0, 1)$) belongs to $\mathcal{S}_{\mathrm{mono}}(\mathcal{G}_r)$. By Tonelli's theorem, integrating on $(\Omega \times [0, 1), \mu \otimes \mathrm{Leb})$ returns to the first step, so $S \in \mathcal{B}_k(\mathcal{G}) \subseteq \mathcal{M}_k(\mathcal{G})$.
+
+Third, we establish $\mathcal{M}_k(\mathcal{G}) \subseteq \mathcal{B}_k(\mathcal{G}) \cap \mathcal{I}_k(\mathcal{G})$. Define $(Aq)(\mathbf{i}) := \sum_{\mathbf{a} \ge \mathbf{i}} q_{\mathbf{a}}$. Classical M\"obius inversion on the finite product chain $\mathcal{I}$~\cite{Cho54,Rot64} gives, for every $S \in \mathbb{R}^{\mathcal{I}}$,
+\[
+(A p(S))(\mathbf{i})
+\;=\; \sum_{\mathbf{a} \ge \mathbf{i}} \sum_{\boldsymbol{\delta} \in \{0,1\}^k} (-1)^{|\boldsymbol{\delta}|} S(\mathbf{a}+\boldsymbol{\delta})
+\;=\; \sum_{\mathbf{b} \ge \mathbf{i}} S(\mathbf{b}) \sum_{\substack{\boldsymbol{\delta} \in \{0,1\}^k \\ \mathbf{b}-\boldsymbol{\delta} \ge \mathbf{i}}} (-1)^{|\boldsymbol{\delta}|}
+\;=\; S(\mathbf{i}).
+\]
+Entries outside $\mathcal{I}$ vanish, and when $\mathbf{b} > \mathbf{i}$ the inner sum factors as $\prod_{r: b_r > i_r}(1-1) = 0$. The operator $A$ is therefore a bijection from the standard simplex $\Delta_{N-1} = \{p \ge 0 : \sum p_{\mathbf{a}} = 1\}$ onto $\mathcal{M}_k(\mathcal{G})$. Every $S \in \mathcal{M}_k(\mathcal{G})$ takes values in $[0, 1]$ and is componentwise non-increasing. For each $\mathbf{a} \in \mathcal{I}$, the step-threshold clone $S_r(i_r; \mathbf{a}) := \mathbf{1}_{i_r \le a_r} \in \mathcal{S}_{\mathrm{mono}}(\mathcal{G}_r)$ satisfies
+\[
+\prod_{r=1}^k S_r(i_r; \mathbf{a}) \;=\; \min_{1 \le r \le k} S_r(i_r; \mathbf{a}) \;=\; E_{\mathbf{a}}(\mathbf{i}).
+\]
+The convex combination $S = \sum_{\mathbf{a}} p_{\mathbf{a}}(S) E_{\mathbf{a}}$ thus lies in both $\mathcal{B}_k(\mathcal{G})$ and $\mathcal{I}_k(\mathcal{G})$.
+\end{proof}
+
+This equivalence holds at the unrestricted class level; it does not assert identity for a fixed clone distribution, nor does it exclude correlated-action variants with effective-dose shifts~\cite{AKAS24}.
+
+\subsection{Proliferation-Assay Invariance and the Sharp PercentGrowth Threshold}
+
+\begin{theorem}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{(Endpoint-viability invariance for exponential proliferation assays.)} Assume assay readout (such as CellTiter-Glo luminescence) is proportional to live cell count with negligible dead-cell signal. Let clones $\omega \in (\Omega, \pi_0)$ have positive initial abundances $N_0(\omega) > 0$, arbitrary untreated net exponential growth rates $g_0(\omega) \in \mathbb{R}$ with $\int N_0 e^{T g_0}\,d\pi_0 < \infty$, and non-interacting drug-induced growth-rate reductions obeying either $g(\mathbf{x}; \omega) = g_0(\omega) - \sum_{r=1}^k \delta_r(x_r; \omega)$ or $g(\mathbf{x}; \omega) = g_0(\omega) - \max_r \delta_r(x_r; \omega)$, where each $\delta_r(\cdot; \omega) \ge 0$ is non-decreasing with $\delta_r(0; \omega) = 0$. At every fixed readout time $T > 0$, the relative endpoint viability
+\[
+V_T(\mathbf{x}) \;:=\; \frac{\int_\Omega N_0(\omega) e^{T g(\mathbf{x}; \omega)}\,d\pi_0(\omega)}{\int_\Omega N_0(\omega) e^{T g_0(\omega)}\,d\pi_0(\omega)}
+\]
+belongs to $\mathcal{M}_k(\mathcal{G})$.
+\item \emph{(Sharp threshold for PercentGrowth supermodularity reversal at $\gamma = 1/2$.)} For $\gamma := N(0)/\allowbreak N_{\mathrm{ctrl}}(T) \in (0, 1)$, define the piecewise PercentGrowth transform
+\[
+PG(V) \;:=\;
+\begin{cases}
+\dfrac{V - \gamma}{1 - \gamma}, & V \ge \gamma,\\[6pt]
+\dfrac{V - \gamma}{\gamma}, & V < \gamma.
+\end{cases}
+\]
+On any two-drug grid with $m_1, m_2 \ge 2$ and any $\gamma \in (0, 1/2)$ (a proliferating line with more than one doubling), there exists a homogeneous non-interacting exponential Bliss viability matrix $V \in \mathcal{B}_2(\mathcal{G})$ whose PercentGrowth transform breaks interior supermodularity: $D_{1,1}(PG) < 0$. Conversely, when $\gamma \in [1/2, 1)$, $PG$ is convex and non-decreasing on $[0, 1]$, so $D_{i,j}(PG) \ge 0$ holds for every $V \in \mathcal{M}_2(\mathcal{G})$ (though negative $PG$ entries still violate the corner nonnegativity atom $p_{m_1, m_2} \ge 0$). For every $\gamma \in (0, 1)$, exact inversion
+\[
+V_T \;=\;
+\begin{cases}
+\gamma + (1 - \gamma)\,PG, & PG \ge 0,\\
+\gamma(1 + PG), & PG < 0,
+\end{cases}
+\]
+restores $\mathcal{M}_2$ membership.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), reweight the initial distribution to the untreated-endpoint measure $d\tilde{\pi}_T(\omega) \propto N_0(\omega)e^{T g_0(\omega)}\,d\pi_0(\omega)$, and set $v_r(x_r; \omega) := e^{-T \delta_r(x_r; \omega)} \in \mathcal{S}_{\mathrm{mono}}(\mathcal{G}_r)$. Then $V_T(\mathbf{x})$ equals either $\int \prod_r v_r(x_r; \omega)\,d\tilde{\pi}_T(\omega)$ or $\int \min_r v_r(x_r; \omega)\,d\tilde{\pi}_T(\omega)$. Theorem~1 then gives $V_T \in \mathcal{M}_k(\mathcal{G})$.
+
+For~(2), take $\gamma \in (0, 1/2)$ and pick $\alpha \in (\frac{\gamma}{1-\gamma}, 1)$. On a grid with $m_1, m_2 \ge 2$, choose a homogeneous Bliss population whose marginals satisfy
+\[
+v_A(0) = v_B(0) = 1, \qquad
+v_A(1) = v_B(1) = \sqrt{\gamma/\alpha} \in (\sqrt{\gamma}, 1), \qquad
+v_A(2) = v_B(2) = \sqrt{\gamma\alpha},
+\]
+and remain constant at larger doses. On cell $(1, 1)$, this gives $V_{1,1} = \gamma/\alpha > \gamma$, $V_{1,2} = V_{2,1} = \gamma$, and $V_{2,2} = \gamma\alpha < \gamma$. Hence $D_{1,1}(V) = \gamma(\alpha^{-1/2} - \alpha^{1/2})^2 > 0$, whereas
+\[
+D_{1,1}(PG) \;=\; \frac{\gamma(1 - \alpha)}{\alpha(1 - \gamma)} - 0 - 0 + (\alpha - 1) \;=\; (1 - \alpha)\!\left(\frac{\gamma}{\alpha(1 - \gamma)} - 1\right) \;<\; 0.
+\]
+If instead $\gamma \ge 1/2$, the left slope $1/\gamma$ is at most the right slope $1/(1 - \gamma)$, so $PG$ is convex and non-decreasing on $[0, 1]$. For any $a \ge \max(b, c) \ge \min(b, c) \ge d$ with $a + d \ge b + c$, convexity and monotonicity imply $PG(a) - PG(b) - PG(c) + PG(d) \ge 0$.
+\end{proof}
+
+\subsection{Homogeneous, Iso-Ratio, and Cross-Ratio Heterogeneous Loewe Bounds}
+
+\begin{theorem}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{(Part A: Homogeneous Hill--Loewe inflection threshold.)} For $S_{\mathrm{Loewe}}(x, y) = (1 + (x/K_A + y/K_B)^h)^{-1}$ ($K_A, K_B, h > 0$) and $u := x/K_A + y/K_B > 0$,
+\[
+\frac{\partial^2 S_{\mathrm{Loewe}}}{\partial x\,\partial y}
+\;=\; \frac{h\,u^{h-2}}{K_A K_B (1 + u^h)^3}\Big[(h + 1)u^h - (h - 1)\Big].
+\]
+When $0 < h \le 1$, we have $S_{\mathrm{Loewe}}|_{\mathcal{G}} \in \mathcal{M}_2(\mathcal{G})$ on every grid, and convexity extends this to all heterogeneous mixtures of $h_\omega \le 1$ Loewe clones. When $h > 1$, $\partial_{xy} S_{\mathrm{Loewe}} < 0$ iff $u < ((h - 1)/(h + 1))^{1/h}$, or equivalently $S_{\mathrm{Loewe}}(x, y) > \frac{h + 1}{2h} > \frac{1}{2}$; $\partial_{xy} S_{\mathrm{Loewe}} = 0$ at $S_{\mathrm{Loewe}} = \frac{h + 1}{2h}$, and $\partial_{xy} S_{\mathrm{Loewe}} > 0$ wherever $S_{\mathrm{Loewe}} < \frac{h + 1}{2h}$. Every grid rectangle with $S_{\mathrm{Loewe}}(x_i, y_j) \le 1/2$ therefore satisfies $D_{i,j}(S_{\mathrm{Loewe}}) > 0$ for all $h > 0$.
+\item \emph{(Part B: Exact iso-ratio heterogeneous Loewe and sham $A + A$ identity.)} Take any heterogeneous mixture $S(x, y) = \int_\Omega f_\omega(x/K_{A,\omega} + y/K_{B,\omega})\,d\mu(\omega)$ with non-increasing $f_\omega : [0, \infty) \to [0, 1]$ ($f_\omega(0) = 1$) and constant potency ratio $K_{A,\omega}/K_{B,\omega} \equiv \alpha > 0$ (covering all sham $A + A$ pairs, $\alpha = 1$). Then $S(x, y) = S_A(x + \alpha y) = S_B(x/\alpha + y)$ identically, with zero exact nonparametric Loewe excess.
+\item \emph{(Part C: Universal continuous envelope and interpolation-free grid bound.)} Take any heterogeneous mixture $S(x, y) = \int_\Omega S_\omega(x, y)\,d\mu(\omega)$ whose clones have non-increasing single-agent curves $S_{A,\omega}(x) := S_\omega(x, 0)$ and $S_{B,\omega}(y) := S_\omega(0, y)$ in $[0, 1]$ ($S_{A,\omega}(0) = S_{B,\omega}(0) = 1$). Assume each clone satisfies cell-level Bliss ($S_\omega = S_{A,\omega} S_{B,\omega}$), cell-level IDA ($S_\omega = \min(S_{A,\omega}, S_{B,\omega})$), or generalized Loewe isobole consistency
+\[
+\frac{x}{S_{A,\omega}^{-1}(s)} + \frac{y}{S_{B,\omega}^{-1}(s)} \;\le\; 1
+\quad\Longrightarrow\quad
+S_\omega(x, y) \;\ge\; s,
+\]
+using the supremum inverse $S_{A,\omega}^{-1}(s) := \sup\{z \ge 0 : S_{A,\omega}(z) \ge s\} \in [0, \infty]$ ($x/\infty := 0$, $x/0 := \infty$ for $x > 0$, $0/0 := 0$). This covers every upper-semicontinuous additive-dose clone $f_\omega(x/K_{A,\omega} + y/K_{B,\omega})$ with arbitrary $K_{A,\omega}/K_{B,\omega} \in [0, \infty]$ and $h_\omega \in (0, \infty]$. At every $(x, y) \in \mathbb{R}_+^2$,
+\[
+S(x, y) \;\ge\; L_{\mathrm{het\text{-}Loewe}}(x, y)
+\;:=\; \sup_{\theta \in (0, 1)} \max\!\Big(0,\; S_A(x/\theta) + S_B(y/(1 - \theta)) - 1\Big).
+\]
+Equality holds at an interior point (for example, $(x, y) = (3/2, 3/2)$ with survival $1/3$), showing that this dose-space Fr\'echet--Hoeffding/Makarov~\cite{Mak81} envelope is sharp. On any finite grid $\mathcal{G}$ and interior well ($i \ge 1, j \ge 1$), taking the empty maximum to be $0$, it gives the interpolation-free discrete bound
+\[
+S(x_i, y_j) \;\ge\; L_{\mathrm{het\text{-}Loewe}}^{\mathrm{grid}}(x_i, y_j)
+\;:=\; \max_{\substack{i' > i,\; j' > j \\ x_i/x_{i'} + y_j/y_{j'} \le 1}}
+\max\!\Big(0,\; S_A(x_{i'}) + S_B(y_{j'}) - 1\Big).
+\]
+Hence any positive excess $\Delta L^{\mathrm{grid}}_{i,j}(S) := L_{\mathrm{het\text{-}Loewe}}^{\mathrm{grid}}(x_i, y_j) - S(x_i, y_j) > 0$ rules out every mixture of heterogeneous Bliss, heterogeneous IDA, and unconstrained cross-ratio heterogeneous Loewe clones simultaneously. For bounded steepness $h_\omega \le h_{\max}$, $\mathcal{L}_{\mathrm{het}}(h_{\max}) := \conv\{(1 + (ax + by)^h)^{-1} : a, b \ge 0,\; 0 < h \le h_{\max}\}$ is convex, so simplex-constrained least squares over any finite dictionary of its atoms bounds $d_{\mathcal{L}_{\mathrm{het}}(h_{\max})}(S)$ from above.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~A follows by differentiating $f(u) = (1 + u^h)^{-1}$ twice to get $f''(u) = h u^{h-2}(1 + u^h)^{-3}[(h+1)u^h - (h-1)]$ and integrating $\partial_{xy} S_{\mathrm{Loewe}} > 0$ over $[x_i, x_{i+1}] \times [y_j, y_{j+1}]$ whenever $h \le 1$ or $S_{\mathrm{Loewe}}(x_i, y_j) \le 1/2 < (h+1)/(2h)$. Part~B follows directly from $K_{B,\omega} = K_{A,\omega}/\alpha$, giving $S(x, y) = \int f_\omega((x + \alpha y)/K_{A,\omega})\,d\mu(\omega) = S_A(x + \alpha y) = S_B(x/\alpha + y)$.
+
+For Part~C, fix $\theta \in (0, 1)$, so $x/\theta \ge x$ and $y/(1 - \theta) \ge y$. For a Loewe clone, set $s_\omega := \min(S_{A,\omega}(x/\theta), S_{B,\omega}(y/(1-\theta)))$. By definition of the supremum inverse, $S_{A,\omega}^{-1}(s_\omega) \ge x/\theta$ and $S_{B,\omega}^{-1}(s_\omega) \ge y/(1-\theta)$, whence $x/S_{A,\omega}^{-1}(s_\omega) + y/S_{B,\omega}^{-1}(s_\omega) \le 1$. Isobole consistency and Fr\'echet--Hoeffding therefore give
+\[
+S_\omega(x, y) \;\ge\; s_\omega \;\ge\; \max\!\Big(0,\; S_{A,\omega}(x/\theta) + S_{B,\omega}(y/(1 - \theta)) - 1\Big).
+\]
+(For an additive-dose clone $f_\omega(x/K_{A,\omega} + y/K_{B,\omega})$, the elementary bound $x/K_{A,\omega} + y/K_{B,\omega} \le \max((x/\theta)/K_{A,\omega},\, (y/(1-\theta))/K_{B,\omega})$ yields the same inequality directly.) For a Bliss or IDA clone, monotonicity ($x/\theta \ge x$, $y/(1-\theta) \ge y$) and $uv \ge \max(0, u + v - 1)$ on $[0, 1]^2$ yield
+\[
+\begin{aligned}
+S_\omega(x, y) &\;\ge\; S_{A,\omega}(x) S_{B,\omega}(y)
+\;\ge\; S_{A,\omega}(x/\theta) S_{B,\omega}(y/(1 - \theta)) \\
+&\;\ge\; \max\!\Big(0,\; S_{A,\omega}(x/\theta) + S_{B,\omega}(y/(1 - \theta)) - 1\Big).
+\end{aligned}
+\]
+Integrating against $\mu$ and applying Jensen's inequality proves $S(x, y) \ge L_{\mathrm{het\text{-}Loewe}}(x, y)$.
+
+To verify interior attainment, consider three equal-weight closed-step threshold clones $f_\omega(u) = \mathbf{1}_{u \le 1}$ with $(K_A, K_B) \in \{(1, \infty), (\infty, 1), (10, 10)\}$. At $(x, y) = (3/2, 3/2)$ we have $S(3/2, 3/2) = 1/3$ while $S_A(3) = S_B(3) = 2/3$, attaining $L_{\mathrm{het\text{-}Loewe}}(3/2, 3/2) = 1/3$ at $\theta = 1/2$. Finally, for any grid pair $(i', j')$ with $i' > i$, $j' > j$, and $x_i/x_{i'} + y_j/y_{j'} \le 1$, choosing $\theta = x_i/x_{i'} \in (0, 1)$ gives $y_j/(1 - \theta) \le y_{j'}$ and thus $S_B(y_j/(1 - \theta)) \ge S_B(y_{j'})$, establishing the discrete bound.
+\end{proof}
+
+\subsection{Smooth-Hill (\texorpdfstring{$h=1$}{h=1}) Bivariate Stieltjes Convex Set}
+
+\begin{theorem}
+Define the Langmuir ($h = 1$) heterogeneous Bliss convex set
+\[
+\mathcal{S}_{h=1}(\mathcal{G}) \;:=\; \left\{ S(x_i, y_j) = \iint_{[0,\infty]^2} (1 + \kappa_A x_i)^{-1}(1 + \kappa_B y_j)^{-1}\,d\mu(\kappa_A, \kappa_B) \;:\; \mu \in \mathcal{M}_1^+([0,\infty]^2) \right\},
+\]
+with the continuous extension $(1 + \infty \cdot 0)^{-1} := 1$ at $\kappa = \infty, x = 0$. (On the minimal $2 \times 2$ grid $m_1 = m_2 = 1$, letting $\kappa \in \{0, \infty\}$ recovers all four vertices of $\mathcal{M}_2$, so $\mathcal{S}_{h=1} = \mathcal{M}_2$.)
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item Whenever $m_1 \ge 2$ or $m_2 \ge 2$, $\mathcal{S}_{h=1}(\mathcal{G}) \subsetneq \mathcal{M}_2(\mathcal{G})$. Every $S \in \mathcal{S}_{h=1}(\mathcal{G})$ has Carath\'eodory support of size at most $N$ and satisfies, for all $0 < x_1 < x_2$ with $r := x_2/x_1 > 1$ and $S_A(x_2) > 0$, the necessary apparent-potency monotonicity inequality
+\[
+S_A(x_2) \;\ge\; \frac{S_A(x_1)}{r + (1 - r) S_A(x_1)}
+\quad\Longleftrightarrow\quad
+\kappa_{\mathrm{eff}}(x_2) := \frac{1 - S_A(x_2)}{x_2 S_A(x_2)}
+\;\le\; \frac{1 - S_A(x_1)}{x_1 S_A(x_1)} =: \kappa_{\mathrm{eff}}(x_1).
+\]
+Convexity of $\phi_r(t) := t/(r + (1-r)t)$ gives the linear separating inequality $S_A(x_2) \ge \phi_r(t_0) + \phi_r'(t_0)(S_A(x_1) - t_0)$ for every tangent point $t_0 \in (0, 1)$. On any grid containing $x_1 = 1, x_2 = 2$ ($r = 2, t_0 = 1/2$), every $S \in \mathcal{S}_{h=1}(\mathcal{G})$ satisfies $9S_A(2) - 8S_A(1) + 1 \ge 0$, whereas the steep-Hill Bliss tensor $S_{h=3}(x, y) = (1 + x^3)^{-1}(1 + y^3)^{-1}$ lies in $\relint(\mathcal{M}_2(\mathcal{G}))$ yet gives $9S_A(2) - 8S_A(1) + 1 = -2$, certifying the solver-free Euclidean separation $d_{\mathcal{S}_{h=1}}(S_{h=3})^2 \ge 4/145$ ($d_{\mathcal{S}_{h=1}}(S_{h=3}) \ge 0.166090$).
+\item Euclidean distance obeys strong duality,
+\[
+d_{\mathcal{S}_{h=1}}(S) \;=\; \max_{\|W\|_2 \le 1}\left(\inf_{\kappa_A, \kappa_B \ge 0} \sum_{i,j} W_{ij}(1 + \kappa_A x_i)^{-1}(1 + \kappa_B y_j)^{-1} - \sum_{i,j} W_{ij} S_{ij}\right).
+\]
+For any dual matrix $W \in \mathbb{R}^{\mathcal{I}}$ and $\lambda \in \mathbb{R}$, verifying $\sum_{i,j} W_{ij}(1 + \kappa_A x_i)^{-1}(1 + \kappa_B y_j)^{-1} \ge \lambda$ on $[0, \infty)^2$ reduces, after multiplying by $\prod_i(1 + \kappa_A x_i)\prod_j(1 + \kappa_B y_j) > 0$, to global nonnegativity on $[0, \infty)^2$ of a bidegree-$(m_1, m_2)$ polynomial.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Under $\kappa \mapsto \kappa/(1 + \kappa)$, the parameter space $[0, \infty]^2$ is compact. Carath\'eodory's theorem bounds the support size by $N$, and Fenchel--Sion duality yields Part~2. Next, let $t = (1 + \kappa x_1)^{-1} \in [0, 1]$. A short calculation gives $(1 + \kappa x_2)^{-1} = \phi_r(t)$ with
+\[
+\phi_r''(t) \;=\; \frac{2r(r - 1)}{(r + (1 - r)t)^3} \;>\; 0.
+\]
+Jensen's inequality then forces $S_A(x_2) \ge \phi_r(S_A(x_1))$ together with every supporting tangent line. If $m_1 \ge 2$ (or symmetrically $m_2 \ge 2$), the step-threshold clone $E_{(1,0)} \in \mathcal{M}_2(\mathcal{G})$ has $S_A(x_1) = 1$ and $S_A(x_2) = 0 < \phi_r(1) = 1$, so the inclusion is strict.
+
+At $x_1 = 1, x_2 = 2$, each Langmuir atom satisfies the sum-of-squares identity
+\[
+\frac{9}{1 + 2\kappa} - \frac{8}{1 + \kappa} + 1 \;=\; \frac{2(\kappa - 1)^2}{(1 + \kappa)(1 + 2\kappa)} \;\ge\; 0
+\qquad (\kappa \in [0, \infty]).
+\]
+Integrating against $\mu$ gives $9S_A(2) - 8S_A(1) + 1 \ge 0$ on all of $\mathcal{S}_{h=1}(\mathcal{G})$. By contrast, the steep-Hill surface $S_{h=3}(x, y) = (1 + x^3)^{-1}(1 + y^3)^{-1}$ has strictly positive M\"obius atoms on any grid with distinct nonnegative doses; on $\{0, 1, 2\}^2$ its smallest atom is $p_{2,2} = 1/81$. Yet $S_A(1) = 1/2$ and $S_A(2) = 1/9$ give $9(1/9) - 8(1/2) + 1 = -2$. Testing against the sparse dual vector with entries $(-8, 9)$ at $(1, 0)$ and $(2, 0)$ (squared norm $8^2 + 9^2 = 145$) yields
+\[
+d_{\mathcal{S}_{h=1}}(S_{h=3})^2 \;\ge\; \frac{(-2)^2}{145} \;=\; \frac{4}{145}.
+\]
+In Part~2, multiplying through by the strictly positive denominator leaves global nonnegativity unchanged.
+\end{proof}
+
+\subsection{Exact Rational KKT Bounds and Fixed-\texorpdfstring{$k$}{k} Minimax Detection Laws}
+
+\begin{theorem}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{(Solver-independent rational KKT lower bound.)} For any $\widehat{S} \in \mathbb{R}^{\mathcal{I}}$ and real symmetric positive-definite $W \succ 0$, let $S^* = A p^*$ uniquely minimize $d_{\mathcal{M}_k, W}(\widehat{S}) := \min_{p \in \Delta_{N-1}} \allowbreak \|W^{1/2}(Ap - \widehat{S})\|_2$, and set $\mathbf{w}^* := W(S^* - \widehat{S})$. Then $\langle \mathbf{w}^*, S \rangle \ge \min_{\mathbf{a}}(A^\top \mathbf{w}^*)_{\mathbf{a}} = \langle \mathbf{w}^*, \widehat{S} \rangle + d_{\mathcal{M}_k, W}(\widehat{S})^2$ for every $S \in \mathcal{M}_k(\mathcal{G})$. For any nonzero $\tilde{\mathbf{w}} \in \mathbb{R}^{\mathcal{I}}$ and scalar $U \ge \|W^{-1/2}\tilde{\mathbf{w}}\|_2$,
+\[
+d_{\mathcal{M}_k, W}(\widehat{S}) \;\ge\; \frac{\min_{\mathbf{a} \in \mathcal{I}}(A^\top \tilde{\mathbf{w}})_{\mathbf{a}} - \langle \tilde{\mathbf{w}}, \widehat{S} \rangle}{U}.
+\]
+When $\widehat{S} \in \mathbb{Q}^{\mathcal{I}}$, $W \in \mathbb{Q}^{\mathcal{I}\times\mathcal{I}}$ ($W \succ 0$), and $\tilde{\mathbf{w}} \in \mathbb{Q}^{\mathcal{I}}$, both the numerator and $q := \tilde{\mathbf{w}}^\top W^{-1}\tilde{\mathbf{w}} \in \mathbb{Q}_+$ are exact rationals, so picking $U \in \mathbb{Q}_+$ with $U^2 \ge q$ certifies a solver-independent lower bound in exact rational arithmetic. (This certifies numerical accuracy on the point estimate $\widehat{S}$; statistical significance requires replicate-calibrated hypothesis tests.)
+\item \emph{(Fixed-$k$ local minimax rate and fixed-grid global $L_2$ upper bound.)} Let $\widehat{S} = S + \boldsymbol{\varepsilon}$ with $\boldsymbol{\varepsilon} \sim \mathcal{N}(0, \frac{\sigma^2}{R} I_N)$ and fix $\alpha, \beta \in (0, 1/4)$.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item (a) Local M\"obius-atom detection ($H_0 : S \in \mathcal{M}_k$ vs.\ $H_1(\rho_\infty) : \max_{\mathbf{i}}(-p_{\mathbf{i}}(S)) \ge \rho_\infty$, $M = \prod_{r=1}^k m_r \ge 2$):
+\[
+c_{\alpha,\beta}\,\frac{\sigma}{\sqrt{R}}\sqrt{\log M}
+\;\le\; \rho_\infty^*(N, \sigma, R, k)
+\;\le\; 2^{k/2}\frac{\sigma}{\sqrt{R}}\Big(\sqrt{2\log(N/\alpha)} + \sqrt{2\log(1/\beta)}\Big).
+\]
+For every fixed $k \ge 2$, the minimax separation radius scales as $\Theta_k(\sigma R^{-1/2}\sqrt{\log M})$. If alternatives are restricted to $[0, 1]^{\mathcal{I}}$, the lower bound holds in the small-noise regime $\frac{\sigma}{\sqrt{R}}\sqrt{\log M} \lesssim 1$.
+\item (b) Fixed-grid global $L_2$ simplex-QP upper bound: Rejecting whenever
+\[
+d_{\mathcal{M}_k}(\widehat{S}) \;>\; \frac{\sigma}{\sqrt{R}}\Big(\sqrt{N} + \sqrt{2\log(1/\alpha)}\Big)
+\]
+controls Type-I error at most $\alpha$ uniformly over $\mathcal{M}_k$. It attains power at least $1 - \beta$ for all $S$ with $d_{\mathcal{M}_k}(S) \ge \frac{\sigma}{\sqrt{R}}(2\sqrt{N} + \sqrt{2\log(1/\alpha)} + \sqrt{2\log(1/\beta)})$, which scales as $O_N(\sigma R^{-1/2})$ on fixed plates.
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), strict convexity on $\Delta_{N-1}$ gives the KKT multiplier $\nu = \min_{\mathbf{a}}(A^\top \mathbf{w}^*)_{\mathbf{a}} = \langle \mathbf{w}^*, S^* \rangle = \langle \mathbf{w}^*, \widehat{S} \rangle + d^2$. Take any $\tilde{\mathbf{w}} \in \mathbb{R}^{\mathcal{I}}$ and any $S = Ap \in \mathcal{M}_k$. Cauchy--Schwarz gives
+\[
+\min_{\mathbf{a}}(A^\top\tilde{\mathbf{w}})_{\mathbf{a}} - \langle\tilde{\mathbf{w}}, \widehat{S}\rangle
+\;\le\; \langle\tilde{\mathbf{w}}, S - \widehat{S}\rangle
+\;\le\; U\,\|W^{1/2}(S - \widehat{S})\|_2,
+\]
+and every term stays in $\mathbb{Q}$ for rational inputs.
+
+For~(2a), $\Var(p_{\mathbf{i}}) \le 2^k \sigma^2/R$ and a union bound over all $N$ coordinates give the upper bound. For the lower bound, start at $S_0 \equiv 1 \in \mathcal{M}_k$, whose sole nonzero M\"obius atom is $p_{\mathbf{m}}(S_0) = 1$ at $\mathbf{m} = (m_1, \dots, m_k)$. Take the $M$ orthogonal single-entry perturbations $S^{(\mathbf{j})} := S_0 - \eta \mathbf{e}_{\mathbf{j}}$ for $\mathbf{j} \in \prod_{r=1}^k \{1, \dots, m_r\}$ with $\eta > 0$ ($\eta \le 1$ under $\frac{\sigma}{\sqrt{R}}\sqrt{\log M} \lesssim 1$ when $[0, 1]^{\mathcal{I}}$ is imposed). Set $\mathbf{i}(\mathbf{j}) := \mathbf{j} - \mathbf{1}$ for even $k$, $\mathbf{j}$ for odd $k$ with $\mathbf{j} \neq \mathbf{m}$, and $\mathbf{m} - \mathbf{e}_1 - \mathbf{e}_2$ for odd $k \ge 3$ with $\mathbf{j} = \mathbf{m}$. Always $p_{\mathbf{i}(\mathbf{j})}(S_0) = 0$ and $|\mathbf{j} - \mathbf{i}(\mathbf{j})|$ is even, so $p_{\mathbf{i}(\mathbf{j})}(S^{(\mathbf{j})}) = -\eta$ and $S^{(\mathbf{j})} \in H_1(\eta)$.
+
+The uniform mixture $\overline{\mathbb{P}}_1 = \frac{1}{M}\sum_{\mathbf{j}} \mathbb{P}_{S^{(\mathbf{j})}}$ has chi-square divergence
+\[
+\chi^2(\overline{\mathbb{P}}_1 \| \mathbb{P}_0) \;=\; \frac{1}{M}\big(e^{R\eta^2/\sigma^2} - 1\big).
+\]
+By Le Cam's inequality, any test with error sum at most $\alpha + \beta$ obeys $\chi^2 \ge 4(1 - \alpha - \beta)^2$, forcing
+\[
+\eta \;\ge\; \frac{\sigma}{\sqrt{R}}\sqrt{\log\!\big(1 + 4(1 - \alpha - \beta)^2 M\big)}.
+\]
+In the unrestricted Gaussian model, growing $k$ cannot remove the $2^{k/2}$ scaling: fix $M = 2$ with $m = (2, 1, \dots, 1)$ and let $\mathbf{g}$ be the $2^k$-entry $\pm 1$ M\"obius contrast at $\mathbf{e}_1$ on $\{1,2\}\times\{0,1\}^{k-1}$; perturbing $S_0 \equiv 1$ along $-\rho \mathbf{g}/\|\mathbf{g}\|_2^2$ lowers $p_{\mathbf{e}_1}$ by $\rho$ while shifting the Gaussian mean by $\rho / 2^{k/2}$. For~(2b), $\boldsymbol{\varepsilon} \mapsto d_{\mathcal{M}_k}(S + \boldsymbol{\varepsilon})$ is $1$-Lipschitz with $\mathbb{E}[d_{\mathcal{M}_k}(S + \boldsymbol{\varepsilon})] \le \frac{\sigma}{\sqrt{R}}\sqrt{N}$ under $H_0$. Borell--TIS concentration and the reverse triangle inequality then yield both bounds~\cite{WWG19}.
+\end{proof}
+
+\subsection{Tripartite Higher-Order \texorpdfstring{$k = 3$}{k = 3} Obstruction Taxonomy}
+
+\begin{theorem}
+On the minimal three-drug cube $\mathcal{I} = \{0, 1\}^3$ ($S_{000} = 1$), explicit rational non-increasing tensors realize three distinct regimes in which all three unconditioned pairwise two-drug assays ($S(\cdot,\cdot,0)$, $S(\cdot,0,\cdot)$, $S(0,\cdot,\cdot)$) lie in $\relint(\mathcal{M}_2)$ ($D > 0$), yet $S \notin \mathcal{M}_3$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{(Regime~A: pairwise-compatible collateral-sensitivity incompatibility for all $S_{111} \in [0, 1/4]$.)} Set $S_{100} = S_{010} = S_{001} = 3/5$, $S_{110} = S_{101} = S_{011} = 1/4$ (unconditioned pairwise $D = +1/20 > 0$), and test point $S_{111} = 0$. For every $S_{111} \in [0, 1/4]$, $p_{000}(S) = -1/20 - S_{111} \le -1/20 < 0$; at $S_{111} = 0$, the rationally certified squared distance is $d_{\mathcal{M}_3}(S)^2 = 1/2400$ ($d_{\mathcal{M}_3} = 1/(20\sqrt{6}) \approx 0.0204124$).
+\item \emph{(Regime~B: pure three-drug emergent synergy with antagonistic-looking pairwise assays.)} Set $S_{100} = S_{010} = S_{001} = 1/2$, $S_{110} = S_{101} = S_{011} = 3/10$ (exceeding pairwise Bliss $1/4$, with unconditioned pairwise $D = +3/10 > 0$), and $S_{111} = 0$. Then $p_{100} = p_{010} = p_{001} = -1/10 < 0$ on the three conditional dose-$1$ faces, and $d_{\mathcal{M}_3}(S)^2 = 3/800$ ($d_{\mathcal{M}_3} = \sqrt{6}/40 \approx 0.0612372$).
+\item \emph{(Regime~C: pure three-drug emergent antagonism with all six 2D faces in $\relint(\mathcal{M}_2)$ after conditional renormalization.)} Set $S_{100} = S_{010} = S_{001} = 1/2$, $S_{110} = S_{101} = S_{011} = 1/5$, and $S_{111} = 7/40$ (exceeding triple Bliss $1/8$). All seven other M\"obius atoms are strictly positive ($p_{111} = 7/40$, $p_{110} = 1/40$, $p_{100} = 11/40$), so every unconditioned face and every renormalized conditional face $S(\cdot,\cdot,1)/S_{001}$ belongs to $\relint(\mathcal{M}_2)$, while $p_{000} = -3/40 < 0$ and $d_{\mathcal{M}_3}(S)^2 = 9/11200$ ($d_{\mathcal{M}_3} = 3/(40\sqrt{7}) \approx 0.0283473$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Direct rational evaluation of the eight M\"obius coordinates via Theorem~1 checks feasibility of the 2D faces and negativity of the stated atoms. Exact KKT optimality on $\Delta_7$ is certified in $\mathbb{Q}$ by the feasible projections $p^*$ in binary order $000 \dots 111$:
+\begin{align*}
+\text{Regime A ($S_{111}=0$):}\quad & p^* = \Big(0,\, \tfrac{3}{40},\, \tfrac{3}{40},\, \tfrac{31}{120},\, \tfrac{3}{40},\, \tfrac{31}{120},\, \tfrac{31}{120},\, 0\Big), \quad \lambda^* = -\tfrac{1}{120}, \quad d_{\mathcal{M}_3}^2 = \tfrac{1}{2400},\\
+\text{Regime B ($S_{111}=0$):}\quad & p^* = \Big(\tfrac{1}{4},\, 0,\, 0,\, \tfrac{19}{80},\, 0,\, \tfrac{19}{80},\, \tfrac{19}{80},\, \tfrac{3}{80}\Big), \quad \lambda^* = 0, \quad d_{\mathcal{M}_3}^2 = \tfrac{3}{800},\\
+\text{Regime C ($S_{111}=\tfrac{7}{40}$):}\quad & p^* = \Big(0,\, \tfrac{13}{56},\, \tfrac{13}{56},\, \tfrac{13}{280},\, \tfrac{13}{56},\, \tfrac{13}{280},\, \tfrac{13}{280},\, \tfrac{23}{140}\Big), \quad \lambda^* = -\tfrac{3}{280}, \quad d_{\mathcal{M}_3}^2 = \tfrac{9}{11200}.
+\end{align*}
+\end{proof}
+
+\section{Statistical, Optimization, and Verification Methods}
+
+\subsection{Fixed-Dose Grouping, Quality Control, and Loewe Bounds}
+
+In DrugComb v1.4 CellTiter-Glo screens~\cite{ZAS21} (O'Neil~\cite{OBF16}, Mathews~\cite{Mat14}, Yohe~\cite{Yoh18}, Wilson, and NCATS), fractional survival is defined as $S(x_i, y_j) = 1 - \mathrm{inhibition}/100$. Each complete O'Neil block is a $5 \times 5$ plate ($i, j \in \{0, \dots, 4\}$) pairing dose~$0$ with a four-point serial dilution; synthetic benchmarks use $\{0, 0.1, 0.3, 1, 3\}$. We group O'Neil blocks strictly by exact fixed-dose tuple (drug pair, cell line, and row and column concentrations rounded to $10^{-10}$) so distinct physical concentrations are never pooled.
+
+Replicate-averaged matrices $\widehat{S}$ are projected directly onto $\mathcal{M}_2$ with $S(0, 0) = 1$. Our Tier-1 Monotone-Clean screen on O'Neil requires $\widehat{S}(0, 0) \in [0.90, 1.10]$, $\max_{i,j} \widehat{S}(x_i, y_j) \le 1.12$, and no upward rebound above $0.12$ along any row or column (borders included). On the $16$ interior wells ($i, j \in \{1, \dots, 4\}$), set
+\[
+b_{i,j} \;:=\; \mathrm{clip}(\widehat{S}_{i,0}, 0, 1.5)\,\mathrm{clip}(\widehat{S}_{0,j}, 0, 1.5) - \widehat{S}_{i,j}.
+\]
+We flag a Tier-1 clean fixed-dose group as Bliss-synergistic ($4{,}304$ of $15{,}656$ groups) whenever $\mathrm{mean}(b_{i,j}) > 0.10$ or $\max(b_{i,j}) > 0.20$.
+
+To compare against heuristic interpolated Loewe scoring, we form the clipped non-increasing monotherapy envelopes
+\[
+s_A(i) \;=\; \min_{0 \le u \le i} \mathrm{clip}(\widehat{S}_{u,0}, 0, 1), \qquad
+s_B(j) \;=\; \min_{0 \le v \le j} \mathrm{clip}(\widehat{S}_{0,v}, 0, 1).
+\]
+We invert $s \mapsto X_A(s)$ via piecewise log-linear dose interpolation (capping logit-log extrapolation at $100 x_{\max}$ below $\min s_A$). Bisection on $s \in [10^{-3}, \min(s_A(i), s_B(j))]$ solves $x_i/X_A(s) + y_j/X_B(s) = 1$, giving $\mathrm{LoeweSyn}_{i,j} := L_{i,j} - \widehat{S}_{i,j}$. Since this heuristic interpolates a coarse grid, we keep it separate from Theorem~3C's discrete bound $L_{\mathrm{het\text{-}Loewe}}^{\mathrm{grid}}$, which uses $s_A$ and $s_B$ directly without curve fitting.
+
+\subsection{Empirical-Bayes Variance Moderation and Border Stress-Test Ladder}
+
+On each fixed-dose group of $R \in \{4, 8\}$ replicate blocks, we fit two Smyth~\cite{Smy04} empirical-Bayes moderated variance estimates. First, we compute $D_{i,j}^{(r)}$ per block on each rectangle $(i, j) \in \{0, \dots, 3\}^2$ (highest-dose corner $(i+1, j+1)$). Fitting separate priors across all fixed-dose groups for interior rectangles ($i, j \ge 1$: $d_0 = 1.6605$, $s_0 = 0.07229$, $\mathrm{df}_{\mathrm{mod}} = 4.66$ at $R = 4$) and border rectangles ($i = 0$ or $j = 0$: $d_0 = 2.1496$, $s_0 = 0.07091$, $\mathrm{df}_{\mathrm{mod}} = 5.15$) gives $s_{\mathrm{mod},i,j}^2$. Second, across the $16$ interior combination wells ($i, j \in \{1, \dots, 4\}$), we compute $s_{\mathrm{raw},i,j}^2 = \frac{1}{R-1}\sum_{r=1}^R (S_{i,j}^{(r)} - \widehat{S}_{i,j})^2$, fit the global well prior ($d_{0,S} = 1.1585$, $s_{0,S} = 0.03034$), and define
+\[
+s_{\mathrm{well},i,j}^2 \;:=\; \frac{d_{0,S} s_{0,S}^2 + (R - 1) s_{\mathrm{raw},i,j}^2}{d_{0,S} + R - 1}.
+\]
+For offline control simulations, we tabulate $1{,}000$ empirical quantiles of the interior-well replicate standard deviations across the $15{,}563$ clean $R = 4$ fixed-dose groups ($249{,}008$ wells; $242{,}711$ in $[0.002, 0.25]$, median $0.0469$, mean $0.0557$).
+
+Every fixed-dose O'Neil group ($22{,}947/22{,}947$) has identical monotherapy borders across replicates ($\mathrm{SD} = 0$, Section~4.1), leaving no empirical fixed-dose variance for single agents. To test sensitivity, we inject five border-noise scales
+\[
+\sigma_{\mathrm{mono}} \;\in\; \{0.0000,\; 0.0100,\; 0.0258,\; 0.0516,\; 0.0650\}.
+\]
+These values represent nominal zero, low noise ($0.0100$), the matched four-replicate interior standard error ($0.0258$), the single-well standard deviation ($0.0516$), and a heavy cross-plate offset ($0.0650$). Holding degrees of freedom fixed, we write
+\[
+\SE_{\mathrm{prop}}^2(D_{i,j}) \;=\; \frac{s_{\mathrm{mod},i,j}^2}{R} + c_{i,j}\sigma_{\mathrm{mono}}^2
+\qquad (c_{0,0} = 3,\; c_{0,j>0} = c_{i>0,0} = 2,\; c_{i>0,j>0} = 0),
+\]
+\[
+\SE_{\mathrm{prop},\mathrm{ind}}^2\big(\Delta L^{\mathrm{grid}}_{i,j}\big) \;=\; \frac{s_{\mathrm{well},i,j}^2}{R} + 2\sigma_{\mathrm{mono}}^2,
+\qquad
+\SE_{\mathrm{prop},\mathrm{corr}}^2\big(\Delta L^{\mathrm{grid}}_{i,j}\big) \;=\; \frac{s_{\mathrm{well},i,j}^2}{R} + 4\sigma_{\mathrm{mono}}^2.
+\]
+Here $c_{0,0} = 3$, $c_{\mathrm{brd}} = 2$, and $+2\sigma_{\mathrm{mono}}^2$ cover independent border errors. The larger $+4\sigma_{\mathrm{mono}}^2$ term bounds two positively correlated plate-level border shifts entering $\Delta L^{\mathrm{grid}}$ as $\varepsilon_A + \varepsilon_B$ (on $D_{0,0}$, sign-alternating shifts can reach $9\sigma_{\mathrm{mono}}^2$). Because $\SE_{\mathrm{prop}}$ is an unadjusted per-well standard error, O'Neil counts are descriptive screening flags rather than multiplicity-adjusted discoveries; end-to-end false-positive rates are measured across $24{,}000$ simulated control plates.
+
+\subsection{Operational Screening Tiers and Global Simplex-QP Calibration}
+
+On Tier-1 clean matrices, we apply four screening rules:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{Pure same-plate $3 \times 3$ interior submodularity (border-free):} Restricting to $i, j \in \{1, 2, 3\}$, require $t_{\mathrm{mod}}(D_{i,j}) < -5$, mean $D_{i,j} < -0.12$, and both split-half means (replicates $1$--$2$ and $3$--$4$) below $-0.10$.
+\item \emph{Ordinary Tier-1 and Tier-2 Zone-3 (heuristic):} Combine the submodularity rule (with $\SE_{\mathrm{prop}}$ on border rectangles for Tier-1, or interior $i, j \ge 1$ only for Tier-2) with $\mathrm{LoeweSyn}_{i+1,j+1} > 0.10$ and $b_{i+1,j+1} > 0.05$ at the rectangle's highest-dose corner. Tier-2's constant count across $\sigma_{\mathrm{mono}}$ reflects fixed unpropagated border cutoffs rather than noise invariance.
+\item \emph{Standalone interpolation-free Theorem~3C Zone-3+ (primary unified rule):} On each interior well $(i, j \in \{1, \dots, 4\})$, check dose admissibility $x_i/x_{i'} + y_j/y_{j'} \le 1$ by exact rational cross-multiplication $x_i y_{j'} + y_j x_{i'} \le x_{i'} y_{j'}$ on the canonical decimal grid after IEEE-754 float64 ingestion (affecting $0$ of $14{,}400$ admissibility checks across all $400$ distinct O'Neil dose grids). Set $\Delta L^{\mathrm{grid}}_{i,j} := \max(0, L^{\mathrm{grid}}_{i,j} - \widehat{S}_{i,j})$ (zero when no eligible $(i', j')$ exists or $L^{\mathrm{grid}}_{i,j} \le 0$). Flag the matrix if some interior well obeys $\Delta L^{\mathrm{grid}}_{i,j} > 0.10$ and $\Delta L^{\mathrm{grid}}_{i,j}/\SE_{\mathrm{prop}} > 5.0$, with sensitivity under $+2\sigma_{\mathrm{mono}}^2$, $+4\sigma_{\mathrm{mono}}^2$, and $t > 3.0$, plus the narrower Tier-1-intersected subset ($m_{t1}$-gated Zone-3+).
+\item \emph{Single-replicate ($R = 1$) sham and exploratory screens:} Pooled-variance $T_{\mathrm{QP}}$ is undefined at $R = 1$. On clean rectangular grids with $0$-dose borders (strict: $\widehat{S}(0, 0) \in [0.85, 1.15]$, $\max \widehat{S} \le 1.15$, rebound $\le 0.12$; relaxed: rebound $\le 0.15$), fixed-threshold Zone-3 requires $D_{i,j} < -0.15$, $\mathrm{LoeweSyn}_{i+1,j+1} > 0.12$, and cellwise $b_{i+1,j+1} > 0.05$; exploratory single-cell compatibility requires $\min D > -0.24$; and standalone $R = 1$ Zone-3+ requires $\Delta L^{\mathrm{grid}} > 0.10$ and $\Delta L^{\mathrm{grid}}/(\sqrt{3}\,\mathrm{se}) > 5.0$ at both $\mathrm{se} = 0.0258$ and $0.0516$.
+\end{enumerate}
+
+For global simplex projection, define $T_{\mathrm{QP}}(\widehat{S}) := d_{\mathcal{M}_2}(\widehat{S})/(\hat{s}_{\mathrm{plate}}/\sqrt{R})$, where
+\[
+\hat{s}_{\mathrm{plate}}^2 \;=\; \frac{1}{16(R - 1)}\sum_{i,j=1}^4 \sum_{r=1}^R \big(S_{i,j}^{(r)} - \bar{S}_{i,j}\big)^2
+\]
+pools replicate variance over all $16$ interior wells ($\mathrm{df}_{\mathrm{mat}} = 48$ at $R = 4$). Dropping the nine border entries gives the interior cone statistic $T_{\mathrm{QP}}^{\mathrm{int}}(\widehat{S})$, which projects the $4 \times 4$ interior submatrix onto $\{A_{4\times 4} p : p \ge 0\}$ and divides by $\hat{s}_{\mathrm{plate}}/\sqrt{R}$. We use the same $180$-iteration FISTA routine for calibration, power, and holdout runs. Since FISTA produces a feasible upper bound on $d_{\mathcal{M}_2}$, a certified rejection against Theorem~5(2b) requires checking a dual lower bound via Theorem~5(1). Because no vertex of $\mathcal{M}_2$ is proved least favorable, we calibrate on three point nulls (smooth Bliss, the $3 \times 3$ step vertex, and the all-ones vertex $\mathbf{1}_{5\times 5}$), test each on $100{,}000$ independent holdout draws, and show the uniform-over-$\mathcal{M}_2$ known-$\sigma$ Borell--TIS bound of Theorem~5(2b) beside them.
+
+For Theorem~4's finite-dictionary check, we sampled $350$ active near-$\mathcal{M}_2$ naive-grouped O'Neil pairs ($\min D \ge -0.04$, $\min \widehat{S} < 0.70$, $\max \widehat{S} \le 1.10$, median $d_{\mathcal{M}_2} = 0.0403$) from $435$ clean active naive-grouped pairs. Dual margins were checked on a $182 \times 182$ grid followed by five-start Nelder--Mead optimization and are reported as unnormalized squared values (exact separation itself is proved analytically in Theorem~4).
+
+\section{Fixed-Dose Forensic Oncology Audit}
+
+\subsection{Fixed-Dose Grouping Forensics on O'Neil (2016)}
+
+Auditing all $92{,}208$ complete $5 \times 5$ CellTiter-Glo replicate blocks ($2{,}305{,}200$ rows) from O'Neil et~al.~\cite{OBF16} in DrugComb v1.4~\cite{ZAS21} uncovers three structural assay artifacts:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{Concentration-grid mixing inside unsplit $R = 8$ triples:} Grouping naively by drug pair and cell line produces $22{,}422$ four-block groups and $315$ eight-block groups. Inspecting exact dose grids shows that $210$ of those $315$ eight-block triples pool two distinct four-replicate concentration grids (for example, Gemcitabine + AZD1775 in A2058 uses Gemcitabine doses $0.00125, 0.0025, 0.005, 0.01\,\mu\mathrm{M}$ in four blocks versus $0.00035, 0.001075, 0.00325, 0.01\,\mu\mathrm{M}$ in the other four). Splitting these $210$ dose-mismatched pairs yields $22{,}947$ fixed-dose groups: $22{,}842$ with $R = 4$ and $105$ matched-dose groups with $R = 8$.
+\item \emph{100\% duplicated monotherapy borders across every fixed-dose group:} Across all $22{,}947$ fixed-dose groups, including every matched-dose $R = 8$ group, all monotherapy border entries ($\widehat{S}_{i,0}, \widehat{S}_{0,j}$) are identically duplicated across replicates ($\mathrm{SD} = 0.000$). Comparing identical monotherapy doses across split block halves shows $0$ of $1{,}260$ same-dose border comparisons among the $210$ dose-split triples differing by more than $10^{-6}$ (and $0$ of $2{,}100$ across all $315$ unsplit eight-block triples including the $105$ matched-dose groups). Thus O'Neil in DrugComb v1.4 provides zero fixed-dose empirical monotherapy variance; plate-to-plate normalization overshoot adjacent to separate borders also generated spurious border submodularity on same-target PARP-inhibitor pairs such as MK-4827 + ABT-888 in MSTO ($\max \widehat{S} = 1.343$, zero interior submodularity; Figure~\ref{fig:oneil}C).
+\item \emph{Pipetting rebounds and dirty-artifact BH rank piggybacking:} Isolated single-well rebounds (Carboplatin + MK-2206 in HCT116: $0.027 \to 0.571$; MRK-003 + SN-38 in LNCAP: $0.018 \to 0.816$) produce extreme nominal $p$-values ($p < 10^{-8}$) that allow clean border hits to piggyback on dirty-artifact Benjamini--Hochberg ranks when unfiltered. Restricting BH strictly to the $15{,}656$ Tier-1 Monotone-Clean fixed-dose groups ($250{,}496$ cells) eliminates this artifact.
+\end{enumerate}
+
+\subsection{Stress-Tested Screening, Residual Localization, and 24,000-Matrix Controls}
+
+Restricting Benjamini--Hochberg to the $15{,}656$ Tier-1 clean fixed-dose groups ($250{,}496$ cells) leaves zero rejections ($0/250{,}496$ cells; $0/4{,}304$ Bliss-synergistic pairs) at every stress level $\sigma_{\mathrm{mono}} \ge 0$. Even at $\sigma_{\mathrm{mono}} = 0$, the rank-$1$ cutoff $0.05/250{,}496 \approx 2.00 \times 10^{-7}$ sits below the sharpest clean nominal cell, $t_{\mathrm{mod}} = -25.286$ (one-sided $p = 6.68 \times 10^{-7}$) at rectangle $(0, 0)$ for Gemcitabine + MK-8776 in UWB1289+BRCA1. We treat this strictly as a descriptive count because adjacent mixed differences are negatively dependent, quality control is outcome-dependent, and the monotherapy borders are duplicated.
+
+\begin{table}[t!]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}l r c r r r c c@{}}
+\toprule
+\textbf{$\sigma_{\mathrm{mono}}$} & \textbf{BH} & \textbf{$5{\times}5$ $T_{\mathrm{QP}} > p_{99}$} & \textbf{Pure} & \textbf{T1} & \textbf{T2} & \textbf{Standalone Z3+} & \textbf{Tier-1-Gated Z3+} \\
+ & ($250\text{k}$) & Sm. / $3{\times}3$ / $\mathbf{1}_{5\times 5}$ & Int. & Z3 & Z3 & ($+2/+4\sigma_m^2$) $t{>}5$ ($t{>}3$) & ($+2/+4\sigma_m^2$) $t{>}5$ ($t{>}3$) \\
+\midrule
+$0.0000$ & $0$ & --- & $268$ & $1{,}609$ & $200$ & $159/159$ ($251/251$) & $86/86$ ($117/117$) \\
+$0.0100$ & $0$ & $62.2/35.2/32.8\%$ & $268$ & $1{,}316$ & $200$ & $138/101$ ($238/221$) & $72/59$ ($97/94$) \\
+$0.0258$ & $0$ & $58.8/30.6/28.5\%$ & $268$ & $625$ & $200$ & $43/16$ ($134/72$) & $21/10$ ($40/27$) \\
+$0.0516$ & $0$ & $42.0/16.4/13.9\%$ & $268$ & $296$ & $200$ & $2/0$ ($31/10$) & $1/0$ ($13/5$) \\
+$0.0650$ & $0$ & $27.9/9.8/9.1\%$ & $268$ & $245$ & $200$ & $0/0$ ($18/1$) & $0/0$ ($7/0$) \\
+\midrule
+$4{\times}4$ $T_{\mathrm{QP}}^{\mathrm{int}}$ & --- & $6.7/2.6/2.6\%$ & --- & --- & --- & \multicolumn{2}{c}{(zero border wells; $1.9/0.9/1.0\% > p_{99.9}$)} \\
+\bottomrule
+\end{tabular}
+\vspace{5pt}
+\caption{Monotherapy border stress-test ladder across $15{,}656$ Tier-1 clean fixed-dose O'Neil groups ($250{,}496$ cells; $4{,}304$ Bliss-synergistic; T1 = Tier-1, T2 = Tier-2 using fixed unpropagated border cutoffs; Sm. = smooth 5-clone Bliss).}
+\label{tab:oneil_ladder}
+\end{table}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=\textwidth]{fig1_oneil_heatmaps_and_qc.pdf}
+\caption{Representative O'Neil (2016) survival matrices. (A)~Gemcitabine + MK-8776 in UWB1289+BRCA1 ($t_{\mathrm{mod}} = -25.3$). (B)~Temozolomide + MK-4827 in NCI-H460 ($D_{1,3} = -0.318$, $\Delta L^{\mathrm{grid}} = +0.239$ at separate interior locations). (C)~Same-target PARP pair MK-4827 + ABT-888 in MSTO, where plate overshoot ($\max \widehat{S} = 1.343$) creates border submodularity with zero interior signal.}
+\label{fig:oneil}
+\end{figure}
+
+Table~\ref{tab:oneil_ladder} and Figures~\ref{fig:oneil}--\ref{fig:sham} reveal three main patterns:
+
+\medskip\noindent\textbf{1. Global $5 \times 5$ exceedances, border residual share, and border-free $4 \times 4$ interior projection.}
+Across $\sigma_{\mathrm{mono}} \in \{0.0100,\allowbreak 0.0258,\allowbreak 0.0516,\allowbreak 0.0650\}$, unconditional $p_{99}$ exceedances for the $4{,}304$ Bliss-synergistic groups under full-$5 \times 5$ duplicated-noisy-border references drop monotonically: $62.2\% \to 58.8\% \to 42.0\% \to 27.9\%$ (smooth 5-clone Bliss), $35.2\% \to 30.6\% \to 16.4\% \to 9.8\%$ ($3 \times 3$ step vertex), and $32.8\% \to 28.5\% \to 13.9\% \to 9.1\%$ ($\mathbf{1}_{5\times 5}$). Across all $4{,}304$ joint $5 \times 5$ projections, the $9$ border entries carry a median $60.66\%$ ($\IQR\ 49.78\%$--$69.37\%$) of $\|S^* - \widehat{S}\|_2^2$, against $39.34\%$ ($\IQR\ 30.63\%$--$50.22\%$) on the $16$ interior wells ($62.80\%$ border share among $p_{99}$ exceedances). Dropping borders entirely and projecting only the $16$ interior wells onto $\{A_{4\times 4} p : p \ge 0\}$ ($T_{\mathrm{QP}}^{\mathrm{int}}$) yields $289/4{,}304$ ($6.71\%$; $81 = 1.88\% > p_{99.9}$) above smooth interior $p_{99}$ ($5.38$), and $112/4{,}304$ ($2.60\%$; $37 = 0.86\%$ and $41 = 0.95\% > p_{99.9}$) above the $3 \times 3$ step-vertex ($7.32$) and $\mathbf{1}_{4\times 4}$ ($7.32$) cutoffs. Because removing borders changes the null cone and the $4{,}304$ pairs were pre-selected on Bliss excess without selection adjustment, these numbers are descriptive exceedances rather than calibrated prevalence estimates.
+
+\medskip\noindent\textbf{2. Pure interior submodularity, ordinary Zone-3 counterexamples, and standalone Zone-3+ collapse.}
+Among the Tier-1 clean fixed-dose groups, $268$ pass the border-free $3 \times 3$ interior submodularity rule. Yet across $10{,}000$ simulated $R = 4$ plates from a flat $D = 0$ null, that rule fires $3$ times ($0.030\%$) at prior-matched well SD $0.0362$, $85$ times ($0.850\%$) at fixed SD $0.0516$, and $229$ times ($2.290\%$) under the empirical $R = 4$ well-SD quantiles. Expecting roughly $358$ chance hits across $15{,}656$ flat plates, the observed $268$ hits show no excess interior submodularity.
+
+Intersecting with fixed interpolated border screens gives $1{,}609$ nominal Tier-1 Zone-3 flags ($866/1{,}609 = 53.8\%$ without endpoint extrapolation) and $200$ Tier-2 flags ($71/200 = 35.5\%$ without extrapolation). Ordinary interpolated Zone-3 fails on elementary noiseless Loewe surfaces. On $\{0, 0.1, 0.3, 1, 3\}^2$, the single-clone iso-ratio surface $[1 + (x/0.086 + y/0.17)^4]^{-1}$ produces $D_{0,0} = -0.1505$, interpolated Loewe excess $+0.1036$, Bliss excess $+0.2196$, and $t_{\mathrm{mod}} \approx -6.55$. A noiseless 50/50 $h = 6$ cross-ratio mixture with $(K_A, K_B) \in \{(0.40, 0.75), (0.75, 0.40)\}$ produces $D_{1,1} = -0.3091$ and pooled Loewe excess $+0.1347$, clearing Tier-2 outright; across our four simulated smooth cross-ratio Loewe arms, $65/5{,}949$ ($1.09\%$) of clean plates trip Tier-2 Zone-3. Neither counterexample trips Theorem~3C's standalone $\Delta L^{\mathrm{grid}}$.
+
+Evaluating standalone interpolation-free Zone-3+ ($\Delta L^{\mathrm{grid}}_{i,j} > 0.10, t > 5$) produces $159$ nominal flags at $\sigma_{\mathrm{mono}} = 0$, falling to $138$ ($+2\sigma_m^2$) / $101$ ($+4\sigma_m^2$) at $0.0100$, $43/16$ at $0.0258$, $2/0$ at $0.0516$, and $0/0$ at heavy offset stress $0.0650$ ($18/1$ at $t > 3$). The Tier-1-gated ladder falls $86 \to 72/59 \to 21/10 \to 1/0 \to 0/0$ ($7/0$ at $t > 3$). Among the $159$ nominal standalone flags (Figure~\ref{fig:sham}B), the most recurrent pairs are Temozolomide + MK-4827 ($11$ lines; Figure~\ref{fig:oneil}B), Gemcitabine + MK-8776 ($10$ lines; Figure~\ref{fig:oneil}A), MK-8669 + BEZ-235 ($6$ lines, an intra-pathway mTOR/PI3K-mTOR dual inhibition warranting scrutiny against steep cooperative feedback), AZD1775 + MK-8776 ($5$), L778123 + MK-5108 ($4$), Temozolomide + ABT-888 ($4$), Vinorelbine + ABT-888 ($4$), and Carboplatin + Bortezomib ($3$). Because zero candidates survive $t > 5$ at $\sigma_{\mathrm{mono}} = 0.0650$, these remain nominal or low-noise screening flags rather than certified cross-plate rejections. All $36/36$ archived top-$12$ point-estimate matrices across the three screening lists ($12$ Tier-1, $12$ Tier-2, and $12$ standalone Zone-3+, with $24/24$ independently verified in exact rational arithmetic) verified positive $d_{\mathcal{M}_2}(\widehat{S})$ within $4.4 \times 10^{-11}$.
+
+\medskip\noindent\textbf{3. Expanded 24,000-matrix 12-arm duplicated-border controls.}
+We simulated $4$ duplicated-border noise models (independent and positively correlated shared plate offsets at $0.0258$ and $0.0650$) across $3$ null families ($2{,}000$ $R = 4$ matrices each): a $5$-clone heterogeneous Bliss/IDA null, a smooth cross-ratio steep-Hill heterogeneous Loewe null, and Theorem~3C's $3$-clone closed-step boundary-attaining configuration on $\{0, 0.1, 0.3, 1, 3\}^2$ (weights $(0.25, 0.25, 0.50)$ with $(K_A, K_B) \in \{(0.29, 10^6), (10^6, 0.29), (1.99, 1.99)\}$, attaining $L^{\mathrm{grid}}(2, 2) = S(2, 2) = 0.50$ at $(0.3, 0.3)$ and $S(1, 1) = 0$). Across all $12$ arms, $18{,}019$ matrices passed Tier-1 clean QC ($12{,}290$ Bliss/IDA and smooth Loewe plus $5{,}729$ boundary-attaining).
+
+Right on the exact Theorem~3C sharpness boundary ($5{,}729$ clean matrices, which is a Loewe null for Zone-3+ rather than a Bliss/IDA null, since its noiseless mixed difference on $(0.3, 0.3)$--$(1, 1)$ is $D = -0.5$), standalone Zone-3+ gave $0/5{,}729$ ($0.00\%$) false positives at $t > 5$ under both $+2\sigma_m^2$ and $+4\sigma_m^2$ (at $t > 3$ under correlated $0.0258$, $+2\sigma_m^2$ gave $29/1{,}665 = 1.74\%$, reduced to $3/1{,}665 = 0.18\%$ by $+4\sigma_m^2$), whereas non-Loewe-specific rules fired as expected ($5{,}384/5{,}729$ BH rejections and $5{,}325/5{,}729 = 92.9\%$ ordinary Zone-3 calls). Across the $12{,}290$ Bliss/IDA and smooth Loewe matrices, BH produced $0/12{,}290$ rejections. In grand total across all $12$ arms, standalone Zone-3+ achieved $0/18{,}019$ ($0.00\%$) false positives under $+4\sigma_m^2, t > 5$ ($1/18{,}019$ under $+2\sigma_m^2$ in the correlated $0.0258$ smooth-Loewe arm, eliminated by $+4\sigma_m^2$), and Tier-1-gated Zone-3+ achieved $0/18{,}019$ at $t > 5$.
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.96\textwidth]{fig3_sham_validation_and_zone3plus.pdf}
+\caption{Duplicated-border control validation, real experimental sham $A + A$ audit across DrugComb v1.4 (Theorems~2, 3B, and~3C), and top recurrent standalone Zone-3+ nominal flags in O'Neil (2016).}
+\label{fig:sham}
+\end{figure}
+
+\subsection{Real Experimental Sham \texorpdfstring{$A + A$}{A + A} Audit and Exploratory Single-Replicate Screens}
+
+Extracting all strict monotone-clean experimental sham $A + A$ self-combinations across the $10$ studies containing self-combinations in DrugComb v1.4 yielded $114$ strict-clean rectangular grids across eight studies: $34$ across seven CellTiter-Glo viability studies (Wilson $11$, Mathews $10$, NCATS\_ES $7$, NCATS\_DIPG $2$, Yohe $2$, NCATS\_HL $1$, Phelan $1$) plus $80$ from raw NCI-ALMANAC PercentGrowth (CLOUD and FORCINA each had one non-rectangular sham block; under relaxed rebound $\le 0.15$, $129$ sham grids pass).
+
+Across the $34$ clean viability shams, raw submodularity ($D < -0.15$) fired on $7/34$ ($20.6\%$), consistent with steep-Hill sub-inflection concavity (Theorem~3A) or assay noise, whereas fixed-threshold Zone-3 yielded $0/34$ ($0.00\%$) false positives. Across the $80$ raw NCI-ALMANAC PercentGrowth shams, four Vemurafenib + Vemurafenib blocks (MCF7 $D = -0.309$, MALME-3M $D = -0.212$, UACC-257 $D = -0.231$, BT-549 $D = -0.164$) triggered fixed-threshold Zone-3 (Figure~\ref{fig:sham}A). Two caveats apply: the $0/34$ versus $4/80$ contrast is not statistically significant on its own (one-sided Fisher exact $p = 0.237$) and involves a single drug, and because any common strictly increasing transform preserves exact Loewe isoboles, those four calls reflect PercentGrowth scaling, DrugComb inhibition mapping and clipping, linear-viability Loewe interpolation, and assay variance together.
+
+Running the standalone interpolation-free Theorem~3C rule on all $114$ strict-clean and $129$ relaxed-clean real sham grids gave $0/114$ ($0.00\%$) strict-clean false positives ($\max t = 1.60$ at $\mathrm{se} = 0.0258$; $0.80$ at $0.0516$) and $0/129$ ($0.00\%$) relaxed-clean false positives ($\max t = 2.15$ at $\mathrm{se} = 0.0258$; $1.07$ at $0.0516$).
+
+On two exploratory single-replicate ($R = 1$) CellTiter-Glo screens where pooled-variance $T_{\mathrm{QP}}$ is undefined, our fixed-threshold $R = 1$ rules flagged $16$ of $149$ clean TMD8 pairs in Mathews~\cite{Mat14} ($10.74\%$; $19/25 = 76.0\%$ of Bliss-synergistic pairs had $\min D > -0.24$, led by AZD7762 + Ibrutinib, $D = -0.284$, Loewe $+0.170$) and $5$ of $19$ clean pairs in Yohe~\cite{Yoh18} ($26.32\%$; $4/5 = 80.0\%$ of Bliss-synergistic pairs had $\min D > -0.24$, led by GSK690693 + Cobimetinib in SU-DIPG-XIII, $D = -0.212$, with some blocks passing cellwise Bliss $> 0.05$ without meeting the stricter combination-level Bliss screen).
+
+\section{Power Comparisons, Smooth-Hill Separation, and Exact \texorpdfstring{$k = 3$}{k = 3} Verification}
+
+\subsection{Holdout-Verified Power Comparisons and Finite-Range GPU Null Scaling}
+
+For power tests on the $5 \times 5$ grid $\{0, 0.1, 0.3, 1, 3\}^2$, we start from an equal-weight two-clone Bliss baseline $S_{\mathrm{base}}$ with parameters $(K_A, K_B, h) = (0.5, 0.5, 2)$ and $(2, 2, 2)$. We perturb the $3 \times 3$ high-dose interior block ($i, j \in \{2, 3, 4\}$) to
+\[
+S_{\mathrm{alt}}(i, j) \;=\; \max\!\big(S_{\mathrm{base}}(i, j) - \delta,\; 0\big),
+\]
+clipping at zero to stay inside $[0, 1]$ (which favors global aggregation over single-cell tests), and add i.i.d.\ per-well noise $\sigma_{\mathrm{well}} = 0.0516$ (Figure~\ref{fig:power}).
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.96\textwidth]{fig2_gpu_minimax_power.pdf}
+\caption{Holdout-verified reference power comparisons ($\alpha = 10^{-4}$, $\delta \in \{0.15, 0.25, 0.35\}$, $R \in \{2, 4, 6, 8, 12, 16\}$) and $175{,}000$-matrix GPU finite-range null scaling for $d_{\mathcal{M}_2}$, $d_{\mathcal{S}_{h=1}}$, and $d_{\mathcal{M}_3}$.}
+\label{fig:power}
+\end{figure}
+
+Under proven uniform-$\mathcal{M}_2$ calibrations for i.i.d.\ noise ($\alpha = 10^{-4}, \delta = 0.25$), we compared the known-$\sigma$ Theorem~5(2b) Borell--TIS cutoff $\frac{\sigma}{\sqrt{R}}(\sqrt{25} + \sqrt{2\log(1/\alpha)})$ against Bonferroni single-cell $\min Z_D$. Borell--TIS achieves $5.08\%$, $40.52\%$, $82.78\%$, $99.82\%$, and $100.00\%$ power at $R = 4, 6, 8, 12, 16$; Bonferroni $\min Z_D$ reaches $48.42\%$, $82.28\%$, $96.14\%$, $99.94\%$, and $99.98\%$. Because Borell--TIS pays a $\sqrt{25} = 5$ global width penalty, the local test wins at $R = 4$--$8$ before both saturate near $100\%$ at $R = 12$--$16$.
+
+We also ran matched point-null calibrations on $100{,}000$ fresh holdout draws ($\delta = 0.25$, unknown-$\sigma$ Studentized $T_{\mathrm{QP}}$ vs.\ moderated single-cell limma, $\alpha = 10^{-4}$ with $\alpha = 10^{-3}$ in parentheses). Across all $36$ checks, holdout rejections fell in $6$--$18/100{,}000$ at $10^{-4}$ and $82$--$124/100{,}000$ at $10^{-3}$. Clopper--Pearson $95\%$ intervals covered nominal $\alpha$ in $34/36$ checks; the two minor excursions were $124/100{,}000$ for $R = 4$ step-vertex limma at $10^{-3}$ ($95\%$ CI $[0.001032, 0.001478]$) and $18/100{,}000$ for $R = 6$ all-ones limma at $10^{-4}$ ($95\%$ CI $[0.000107, 0.000284]$):
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{Smooth two-clone Bliss reference:} $R = 4$: $90.6\%$ ($97.4\%$) vs.\ $28.8\%$ ($50.1\%$); $R = 6$: $100.0\%$ ($100.0\%$) vs.\ $48.3\%$ ($71.2\%$); $R = 8$: $100.0\%$ ($100.0\%$) vs.\ $68.9\%$ ($89.2\%$).
+\item \emph{$3 \times 3$ step-threshold vertex:} $R = 4$: $20.7\%$ ($47.3\%$) vs.\ $19.7\%$ ($39.1\%$); $R = 6$: $78.3\%$ ($92.6\%$) vs.\ $34.7\%$ ($58.0\%$); $R = 8$: $97.4\%$ ($99.6\%$) vs.\ $52.0\%$ ($77.9\%$).
+\item \emph{All-ones vertex $\mathbf{1}_{5\times 5}$:} $R = 4$: $20.9\%$ ($39.9\%$) vs.\ $21.3\%$ ($37.9\%$); $R = 6$: $76.0\%$ ($90.1\%$) vs.\ $39.0\%$ ($58.0\%$); $R = 8$: $97.6\%$ ($99.5\%$) vs.\ $55.3\%$ ($78.7\%$).
+\end{itemize}
+At $R = 6$--$8$, Studentized $T_{\mathrm{QP}}$ reaches $76.0\%$--$97.6\%$ versus $34.7\%$--$55.3\%$ on the sharp-vertex nulls (and $100.0\%$ vs.\ $48.3\%$--$68.9\%$ on smooth Bliss), showing how power shifts across faces without claiming uniform composite-null level. Separately, we simulated $175{,}000$ matrices on GPU ($100{,}000$ $\mathcal{M}_2$, $15{,}000$ $\mathcal{S}_{h=1}$, $60{,}000$ $k = 3$; FP32/FP64 gap $1.70 \times 10^{-7}$). Single-cell $Z_D < -5$ gave $0/100{,}000$ false positives across $R \in \{2, 4, 6, 8, 12\}$, while the $99.9$-th percentiles of $d_{\mathcal{M}_2}$ ($0.1836 \to 0.1263 \to 0.0982 \to 0.0847 \to 0.0669$) kept $p_{99.9}\sqrt{R}$ within $11\%$ ($0.260$ to $0.232$; Figure~\ref{fig:power}B).
+
+\subsection{Smooth-Hill Separation and Exact Tripartite \texorpdfstring{$k = 3$}{k = 3} Verification}
+
+On the $5 \times 5$ grid $\{0, 0.1, 0.3, 1, 3\}^2$ (Figure~\ref{fig:stieltjes}A), finite-dictionary simplex-QP and dense dual checks give $d_{\mathcal{S}_{h=1}} \approx 1.3456$ (squared dual margin $+1.7884$) on step-threshold clones ($d_{\mathcal{M}_2} = 1.46 \times 10^{-6}$) and $d_{\mathcal{S}_{h=1}} \approx 0.8728$ ($+0.7460$) on $h = 3$ Bliss clones ($d_{\mathcal{M}_2} = 3.96 \times 10^{-8}$). In our naive-grouped sensitivity check of $350$ sampled active near-$\mathcal{M}_2$ O'Neil pairs (three pooling dose-mismatched $R = 8$ grids; fixed-dose regrouping gives $437$ eligible groups vs.\ $435$), $220/350$ ($62.9\%$) beat the simulated $h = 1$ control $p_{99}$ ($0.1338$; GPU $p_{99.9} = 0.1866$). The largest gaps appeared in Cyclophosphamide + Bortezomib in HCT116 ($d_{\mathcal{M}_2} = 0.075$ vs.\ $0.959$, dual margin $+0.888$) and MRK-003 + Geldanamycin in NCI-H460 ($0.017$ vs.\ $0.738$). Among unique active O'Neil monotherapies with at least two points in $S_A(x) \in (0.05, 0.95)$, $568/1{,}118$ ($50.8\%$) showed an apparent-potency upward jump above $1.15\times$ ($327 = 29.25\%$ above $2.0\times$); on $(0.05, 0.90)$, $429/986$ ($43.5\%$) exceeded $1.15\times$ ($225 = 22.8\%$ above $2.0\times$).
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.96\textwidth]{fig4_stieltjes_h1_and_k3_taxonomy.pdf}
+\caption{Smooth-Hill ($h=1$) Stieltjes distances for active near-$\mathcal{M}_2$ O'Neil pairs (Panel~A) and exact $k = 3$ obstruction geometry for Theorem~6 Regimes~A--C (Panel~B).}
+\label{fig:stieltjes}
+\end{figure}
+
+For Theorem~6 (Figure~\ref{fig:stieltjes}B), we ran $k = 3$ power simulations on the three rational cubes ($20{,}000$ null and $5{,}000$ alternative draws per $R$, $\sigma_{\mathrm{well}} = 0.0516$), matching SLSQP within $1.77 \times 10^{-12}$. Against the boundary-face null $(0.50, 0.30, 0.10)$ (zero-distance rate $0.250$, $0.248$, $0.257$ at $R = 4, 8, 16$), Regime~B power rises from $72.7\% / 46.7\% / 22.1\%$ ($p_{95} / p_{99} / p_{99.9}$) at $R = 4$ to $94.1\% / 80.0\% / 55.8\%$ at $R = 8$ and $99.7\% / 98.6\% / 91.9\%$ at $R = 16$. Regimes~A and~C stay under $9\%$ at $p_{99.9}$ even at $R = 16$. Against the interior Bliss null $(0.50, 0.25, 0.125)$, draws fall in $\mathcal{M}_3$ with probability $94.43\%$, $99.35\%$, and $99.99\%$ at $R = 4, 8, 16$, making $p_{95}$ and $p_{99}$ cutoffs at $R = 8$ and all three cutoffs at $R = 16$ zero (though a $d > 0$ cutoff does not control Type-I error on boundary faces). Appendix~\ref{app:verification} collects independent checks and data availability details.
+
+\section{Discussion}
+
+On any finite dose grid, the simplex identity $\mathcal{B}_k = \mathcal{I}_k = \mathcal{M}_k$ places unrestricted heterogeneous Bliss independence and heterogeneous Independent Drug Action in the same convex set, and Theorem~3C's discrete bound $L_{\mathrm{het\text{-}Loewe}}^{\mathrm{grid}}$ extends parameter-free testing to cross-ratio heterogeneous Loewe mixtures. Re-analyzing O'Neil et~al.~\cite{OBF16} at fixed doses highlights two experimental issues. Once the $210$ dose-mismatched unsplit $R = 8$ triples are separated, every fixed-dose group ($22{,}947/22{,}947$) repeats its monotherapy borders identically ($\mathrm{SD} = 0.000$), a median $60.66\%$ of full-$5 \times 5$ $d_{\mathcal{M}_2}^2$ concentrates on the borders, and all $t > 5$ standalone Zone-3+ flags drop to zero at heavy plate-offset stress ($0.0650$). Measuring replicated monotherapy controls on the same plates resolves that cross-plate uncertainty directly. Power also shifts sharply with the calibration rule: under uniform-level bounds (Borell--TIS vs.\ Bonferroni $\min Z_D$), local testing beats global testing at $R = 4$--$8$, whereas under matched point-null calibrations on sharp vertices, Studentized $T_{\mathrm{QP}}$ beats single-cell limma at $R = 6$--$8$ ($76.0\%$--$97.6\%$ vs.\ $34.7\%$--$55.3\%$). Four open questions and one conjecture follow from this work.
+
+\needspace{5\baselineskip}
+\par\medskip\noindent\textbf{Open Question 6.1 (Sharp Global $L_2$ Composite-Cone Testing Rate and Adaptive Face Calibration on $\mathcal{M}_k(\mathcal{G})$).}
+\par\nopagebreak\noindent
+Theorem~5 pins down the fixed-$k$ local minimax rate $\Theta_k(\sigma R^{-1/2}\sqrt{\log M})$ for M\"obius-atom detection and gives a fixed-grid $O_N(\sigma R^{-1/2})$ upper bound for the global $L_2$ simplex-QP distance $d_{\mathcal{M}_k}(\widehat{S})$~\cite{WWG19}. In practice, the gap between uniform Borell--TIS cutoffs and point-null vertex cutoffs at $R = 4$ remains wide. What is the exact sharp minimax rate for global $L_2$ composite-cone testing $H_0 : S \in \mathcal{M}_k(\mathcal{G})$ versus $d_{\mathcal{M}_k}(S) \ge \rho$ as grid size $N \to \infty$, and can a face-adaptive or multi-scale test preserve uniform Type-I error across all faces of $\mathcal{M}_k$ without losing interior power?
+
+\needspace{5\baselineskip}
+\par\medskip\noindent\textbf{Open Question 6.2 (Exact Semidefinite Characterization of the Smooth-Hill Set $\mathcal{S}_{h \le h_{\max}}(\mathcal{G})$ for Arbitrary $h_{\max} > 1$).}
+\par\nopagebreak\noindent
+Theorem~4 establishes necessary apparent-potency monotonicity, a family of exact solver-free linear separating inequalities, and continuous-domain polynomial strong duality for the Langmuir ($h = 1$) bivariate Stieltjes set $\mathcal{S}_{h=1}(\mathcal{G}) \subsetneq \mathcal{M}_2(\mathcal{G})$. For non-integer bounded Hill steepness $h_{\max} \in (1, \infty)$ (for example, $h_{\max} = 2$), can $\mathcal{S}_{h \le h_{\max}}(\mathcal{G})$ be characterized by a finite hierarchy of exact semidefinite-representable relaxations, and what relaxation order is tight on clinical $5 \times 5$ plates?
+
+\needspace{5\baselineskip}
+\par\medskip\noindent\textbf{Conjecture 6.3 (Resource-Coupled Logistic Competition and Inter-Clonal Cross-Feeding Obstruction).}
+\par\nopagebreak\noindent
+Theorem~2 proves $\mathcal{M}_k$ invariance under non-interacting exponential growth. What happens under Lotka--Volterra competition with a shared carrying capacity $K$, strictly monotone drug-induced death rates, and no inter-clonal cooperative cross-feeding? We conjecture that breaking $D_{i,j}(V_T) \ge 0$ at a fixed readout time $T$ demands positive covariance between cross-resistance and growth rate, and forces observable non-monotonicity ($\max V_T > 1$ or a rising single-agent dose curve) along an adjacent dose trajectory.
+
+\needspace{5\baselineskip}
+\par\medskip\noindent\textbf{Open Question 6.4 (High-Replicate Empirical Testing of Higher-Order $k = 3$ Tripartite Obstructions).}
+\par\nopagebreak\noindent
+In Theorem~6, our feasibility-exact $k = 3$ bootstrap on the rational cubes ($d^2 = 1/2400,\allowbreak\, 3/800,\allowbreak\, 9/11200$) tests against the boundary-face null $(0.50, 0.30, 0.10)$. At $p_{99.9}$, Regime~B power increases from $22.1\%$ ($R = 4$) to $55.8\%$ ($R = 8$) and $91.9\%$ ($R = 16$). Regimes~A and~C remain below $9\%$ against boundary faces even at $R = 16$. Mapping the empirical frequency of Regimes~A, B, and~C will require high-replicate three-drug oncology and antimicrobial screens with same-plate viability controls (building on~\cite{RK18}).
+
+\needspace{5\baselineskip}
+\par\medskip\noindent\textbf{Open Question 6.5 (Optimal Sparse Non-Cartesian Dose-Grid Designs Under Fixed Plate Budgets).}
+\par\nopagebreak\noindent
+Every plate budget trades off replicate count $R$, same-plate monotherapy wells, and dose placement around unknown $\mathrm{IC}_{50}$ values. With at most $16$ or $25$ wells per block, which non-uniform Cartesian or sparse non-Cartesian grids achieve the best worst-case power outside $\conv(\mathcal{M}_2 \cup \mathcal{L}_{\mathrm{het}}(h_{\max}))$ while keeping Theorem~3C's bound $L_{\mathrm{het\text{-}Loewe}}^{\mathrm{grid}}$ nontrivial?
+
+\appendix
+
+\section{Numerical Verification and Reproducibility}
+\label{app:verification}
+
+Every exact rational certificate and empirical summary table was independently re-implemented from scratch to verify reproducibility.
+
+Six exact rational checks verified the theoretical certificates. First, $10{,}000$ unconstrained cross-ratio Loewe mixtures produced $0/10{,}000$ violations of $L_{\mathrm{het\text{-}Loewe}}^{\mathrm{grid}}$. Second, rational cross-multiplication gave exact zero excess on both near-boundary closed-step adversarial grids (gap $+2 \times 10^{-30}$). Third, exact rational arithmetic confirmed the Langmuir separation $4/145$ and primal-dual $\mathbb{Q}$-KKT equality on all three $k = 3$ cubes ($1/2400$, $3/800$, $9/11200$).
+
+Across all $15$ screening subsets ($12$ non-empty, $3$ empty; $14$ distinct because $\sigma_{\mathrm{mono}} = 0$ coincides under $+2\sigma_m^2$ and $+4\sigma_m^2$), the independent re-implementation reproduced every subset identically: the $15{,}656$ clean fixed-dose groups, the $4{,}304$ Bliss-synergistic groups, the $268$ pure-interior submodular flags, all $10$ standalone Zone-3+ stress sets ($7$ non-empty and $3$ empty across $\sigma_{\mathrm{mono}} \in \{0.0000, 0.0100, 0.0258, 0.0516, 0.0650\}$ for $+2\sigma_m^2$ and $+4\sigma_m^2$), and both real-sham cohorts ($114$ strict, $129$ relaxed). Separately, the scalar summary checks matched identically on the $22{,}947$ fixed-dose groups, $0$ BH rejections, $39.34\%$ median interior residual share, and $0$ real-sham FPs. On a fresh $12{,}000$-matrix, $12$-arm control run, the second implementation also recorded $0/10{,}728$ ($0.00\%$) false positives for standalone Zone-3+ under $+4\sigma_m^2, t > 5$ ($1/10{,}728$ under $+2\sigma_m^2$).
+
+Alongside the $3 \times 3$-block alternative of Section~5.1, we also tested a sparse single-well dip ($S_0(2, 2) - 0.25$). On sharp vertices at $R = 4$--$6$, single-cell limma held higher power than global $T_{\mathrm{QP}}$ ($26.9\%$ vs.\ $4.25\%$ at $R = 4$ all-ones; $53.4\%$ vs.\ $27.0\%$ at $R = 6$ step vertex). Global $L_2$ aggregation therefore does not improve on single-cell tests for isolated one-well spikes.
+
+\medskip\noindent\textbf{Data and Code Availability.}
+Primary screening records come from DrugComb v1.4 ($17{,}271{,}848$ rows across $23$ screens), archived on Zenodo at \url{https://doi.org/10.5281/zenodo.18449193} and cross-checked against Bioconductor CoreGx O'Neil viability wells. The analysis code, archived summary data tables, and figure-generation scripts (which regenerate Figures~1--5 identically across environments) are packaged in the public companion archive accompanying this paper.
+
+\section*{Acknowledgments}
+
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\begingroup
+\raggedright
+\begin{thebibliography}{99}
+
+\bibitem{AKAS24}
+A.~Arun, H.~Kim, M.~E. Ahsen, and G.~Stolovitzky, \emph{Modeling combination therapies in patient cohorts and cell cultures using correlated drug action}, iScience \textbf{27} (2024), no.~3, 108905, \url{https://doi.org/10.1016/j.isci.2024.108905}
+
+\bibitem{ALP26}
+A.~Asiaee, J.~Long, S.~Pal, P.~Pua, and K.~Coombes, \emph{A shape-constrained regression and wild bootstrap framework for reproducible drug synergy testing}, bioRxiv preprint (2026), \url{https://doi.org/10.64898/2026.02.05.704019}
+
+\bibitem{Ber89}
+M.~C. Berenbaum, \emph{What is synergy?}, Pharmacol.\ Rev.\ \textbf{41} (1989), no.~2, 93--141.
+
+\bibitem{Bli39}
+C.~I. Bliss, \emph{The toxicity of poisons applied jointly}, Ann.\ Appl.\ Biol.\ \textbf{26} (1939), no.~3, 585--615.
+
+\bibitem{CZN26}
+Y.~Chen, Y.~Zhang, M.~Niu, J.~Wang, et~al., \emph{UniSyn: a multi-modal framework with knowledge transfer for anti-cancer drug synergy prediction}, Genome Biol.\ \textbf{27} (2026), no.~1, 74, \url{https://doi.org/10.1186/s13059-026-03972-9}
+
+\bibitem{Cho54}
+G.~Choquet, \emph{Theory of capacities}, Ann.\ Inst.\ Fourier (Grenoble) \textbf{5} (1954), 131--295.
+
+\bibitem{DM19}
+E.~Demidenko and T.~W. Miller, \emph{Statistical determination of synergy based on Bliss definition of drugs independence}, PLOS ONE \textbf{14} (2019), no.~11, e0224137.
+
+\bibitem{Hol17}
+S.~L. Holbeck et~al., \emph{The National Cancer Institute ALMANAC: A comprehensive screening resource for the detection of anticancer drug pairs with enhanced therapeutic activity}, Cancer Res.\ \textbf{77} (2017), no.~13, 3564--3576.
+
+\bibitem{HPD23}
+H.~Hwangbo, S.~C. Patterson, A.~Dai, D.~Plana, and A.~C. Palmer, \emph{Adding precision to combination cancer therapy through independent drug action}, Nat.\ Cancer \textbf{4} (2023), 1749--1761.
+
+\bibitem{Jaa22}
+P.~Jaaks et~al., \emph{Effective drug combinations in breast, colon and pancreatic cancer cells}, Nature \textbf{603} (2022), 166--173.
+
+\bibitem{LDH18}
+S.~Lederer, T.~M. H. Dijkstra, and T.~Heskes, \emph{Additive dose response models: Explicit formulation and the Loewe additivity consistency condition}, Front.\ Pharmacol.\ \textbf{9} (2018), 31.
+
+\bibitem{LSF24}
+X.~Li, B.~Shen, F.~Feng, K.~Li, et~al., \emph{Dual-view jointly learning improves personalized drug synergy prediction}, Bioinformatics \textbf{40} (2024), no.~10, btae604, \url{https://doi.org/10.1093/bioinformatics/btae604}
+
+\bibitem{LH20}
+A.~Ling and R.~S. Huang, \emph{Computationally predicting clinical drug combination efficacy with cancer cell line screens and independent drug action}, Nat.\ Commun.\ \textbf{11} (2020), 5848.
+
+\bibitem{LM26}
+S.~Loewe and H.~Muischnek, \emph{\"Uber Kombinationswirkungen}, Arch.\ Exp.\ Pathol.\ Pharmakol.\ \textbf{114} (1926), 313--326.
+
+\bibitem{Mak81}
+G.~D. Makarov, \emph{Estimates for the distribution function of a sum of two random variables when the marginal distributions are fixed}, Theory Probab.\ Appl.\ \textbf{26} (1981), no.~4, 803--806.
+
+\bibitem{Mat14}
+L.~A. Mathews Griner et~al., \emph{High-throughput combinatorial screening identifies drugs that cooperate with ibrutinib to kill activated B-cell-like diffuse large B-cell lymphoma cells}, Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{111} (2014), no.~6, 2349--2354.
+
+\bibitem{MN09}
+A.~J. McNeil and J.~Ne\v{s}lehov\'a, \emph{Multivariate Archimedean copulas, $d$-monotone functions and $\ell_1$-norm symmetric distributions}, Ann.\ Statist.\ \textbf{37} (2009), no.~5B, 3059--3097.
+
+\bibitem{MWP19}
+C.~T. Meyer, D.~J. Wooten, B.~B. Paudel, et~al., \emph{Quantifying drug combination synergy along potency and efficacy axes}, Cell Syst.\ \textbf{8} (2019), no.~2, 97--108.
+
+\bibitem{MDP26}
+C.~T. Meyer et~al., \emph{Rethinking the role of synergy calculations in the next century of drug combination discovery}, Med \textbf{7} (2026), no.~5, 101103.
+
+\bibitem{OBF16}
+J.~O'Neil, Y.~Benita, I.~Feldman, et~al., \emph{An unbiased oncology compound screen to identify novel combination strategies}, Mol.\ Cancer Ther.\ \textbf{15} (2016), no.~6, 1155--1162.
+
+\bibitem{PS17}
+A.~C. Palmer and P.~K. Sorger, \emph{Combination cancer therapy can confer benefit via patient-to-patient variability without drug additivity or synergy}, Cell \textbf{171} (2017), no.~7, 1678--1691.
+
+\bibitem{PCS19}
+A.~C. Palmer, C.~Chidley, and P.~K. Sorger, \emph{A curative combination cancer therapy achieves high fractional cell kill through low cross-resistance and drug additivity}, eLife \textbf{8} (2019), e50036.
+
+\bibitem{PSSP22}
+A.~E. Pomeroy, E.~V. Schmidt, P.~K. Sorger, and A.~C. Palmer, \emph{Drug independence and the curability of cancer by combination chemotherapy}, Trends Cancer \textbf{8} (2022), no.~11, 915--929.
+
+\bibitem{PP25}
+A.~E. Pomeroy and A.~C. Palmer, \emph{A model of intratumor and interpatient heterogeneity explains clinical trials of curative combination therapy for lymphoma}, Blood Cancer Discov.\ \textbf{6} (2025), no.~3, 254--269.
+
+\bibitem{Rot64}
+G.-C. Rota, \emph{On the foundations of combinatorial theory I: Theory of M\"obius functions}, Z.\ Wahrscheinlichkeitstheorie Verw.\ Gebiete \textbf{2} (1964), no.~4, 340--368.
+
+\bibitem{RK18}
+D.~Russ and R.~Kishony, \emph{Additivity of inhibitory effects in multidrug combinations}, Nat.\ Microbiol.\ \textbf{3} (2018), 1339--1345.
+
+\bibitem{Sch17}
+M.~Schindler, \emph{Theory of synergistic effects: Hill-type response surfaces as `null-effect' models}, Theor.\ Biol.\ Med.\ Model.\ \textbf{14} (2017), 15.
+
+\bibitem{Smy04}
+G.~K. Smyth, \emph{Linear models and empirical Bayes methods for assessing differential expression in microarray experiments}, Stat.\ Appl.\ Genet.\ Mol.\ Biol.\ \textbf{3} (2004), no.~1, Article~3.
+
+\bibitem{SK24}
+M.~Studen\'y and T.~Kroupa, \emph{On combinatorial descriptions of faces of the cone of supermodular functions}, preprint (2024), \url{https://arxiv.org/abs/2410.19454}
+
+\bibitem{TTW25}
+C.~Tosh, M.~Tec, J.~B. White, J.~F. Quinn, et~al., \emph{A Bayesian active learning platform for scalable combination drug screens}, Nat.\ Commun.\ \textbf{16} (2025), no.~1, 156, \url{https://doi.org/10.1038/s41467-024-55287-7}
+
+\bibitem{TSH16}
+N.~R. Twarog, E.~Stewart, C.~V. Hammill, and A.~A. Shelat, \emph{BRAID: A unifying paradigm for the analysis of combined drug action}, Sci.\ Rep.\ \textbf{6} (2016), 25523.
+
+\bibitem{TCS20}
+N.~R. Twarog, M.~Connelly, and A.~A. Shelat, \emph{A critical evaluation of methods to interpret drug combinations}, Sci.\ Rep.\ \textbf{10} (2020), 5144.
+
+\bibitem{WGX26}
+L.~Wei, X.~Guo, and S.~Xu, \emph{Evaluation of combination therapy amid patient-level heterogeneity}, preprint (2026), \url{https://arxiv.org/abs/2607.08058}
+
+\bibitem{WWG19}
+Y.~Wei, M.~J. Wainwright, and A.~Guntuboyina, \emph{The geometry of hypothesis testing over convex cones: Generalized likelihood ratio tests and minimax radii}, Ann.\ Statist.\ \textbf{47} (2019), no.~2, 994--1024.
+
+\bibitem{WML21}
+D.~J. Wooten, C.~T. Meyer, A.~L. R. Lubbock, V.~Quaranta, and C.~F. Lopez, \emph{MuSyC is a consensus framework that unifies multi-drug synergy metrics for combinatorial drug discovery}, Nat.\ Commun.\ \textbf{12} (2021), 4607.
+
+\bibitem{WWL22}
+L.~Wu, Y.~Wen, D.~Leng, Q.~Zhang, et~al., \emph{Machine learning methods, databases and tools for drug combination prediction}, Brief.\ Bioinform.\ \textbf{23} (2022), no.~1, bbab355, \url{https://doi.org/10.1093/bib/bbab355}
+
+\bibitem{YWA15}
+B.~Yadav, K.~Wennerberg, T.~Aittokallio, and J.~Tang, \emph{Searching for drug synergy in complex dose-response landscapes using an interaction potency model}, Comput.\ Struct.\ Biotechnol.\ J.\ \textbf{13} (2015), 504--513.
+
+\bibitem{Yoh18}
+M.~E. Yohe et~al., \emph{MEK inhibition induces MYOG and remodels super-enhancers in RAS-driven rhabdomyosarcoma}, Sci.\ Transl.\ Med.\ \textbf{10} (2018), no.~448, eaan4470.
+
+\bibitem{ZAZ19}
+B.~Zagidullin, J.~Aldahdooh, S.~Zheng, et~al., \emph{DrugComb: an integrative cancer drug combination data portal}, Nucleic Acids Res.\ \textbf{47} (2019), no.~W1, W43--W51.
+
+\bibitem{ZAS21}
+S.~Zheng, J.~Aldahdooh, T.~Shadbahr, et~al., \emph{DrugComb update: a more comprehensive drug sensitivity data repository and analysis portal}, Nucleic Acids Res.\ \textbf{49} (2021), no.~W1, W174--W184, \url{https://doi.org/10.1093/nar/gkab438}
+
+\end{thebibliography}
+\endgroup
+
+\end{document}
